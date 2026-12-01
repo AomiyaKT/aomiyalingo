@@ -122,6 +122,10 @@ try {
     const before = await me(a),
       current = await task(a);
     assert.equal(before.self.task.id, current.id);
+    if (current.mode === 'match') {
+      assert.equal(before.self.task.exercise.left.length, 4);
+      assert.equal(before.self.task.exercise.right.length, 4);
+    }
     assert.deepEqual((await me(a)).self.task, before.self.task);
     assert.equal('solution' in before.self.task, false);
     assert.equal('expected' in before.self.task, false);

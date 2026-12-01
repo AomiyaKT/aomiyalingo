@@ -1,5 +1,11 @@
 import { lessonEngine } from './lesson.js';
-import { exerciseNames, stationModes, materializeExercise, gradeExercise } from './exercises.js';
+import {
+  exerciseNames,
+  stationModes,
+  matchingPairCount,
+  materializeExercise,
+  gradeExercise,
+} from './exercises.js';
 const basicModes = ['text', 'voice', 'spelling'];
 const allModes = Object.keys(exerciseNames);
 export function practiceSettings(raw) {
@@ -26,6 +32,7 @@ export function createStepUp(words, roundSize = 6) {
   return {
     ...lesson,
     format: 'adaptive-four',
+    pairCount: matchingPairCount,
     recentAnswers: [],
     queue: tasks.map((t, i) => ({ ...t, stage: Math.floor(i / roundSize) + 1 })),
     total: tasks.length,
@@ -49,6 +56,7 @@ export function currentExercise(lesson, words = lesson.vocabulary, hint = 0) {
       hintStrength: hint,
     },
     words,
+    lesson.pairCount,
   );
 }
 export function stepUpReview(previous, words, roundSize = 6) {

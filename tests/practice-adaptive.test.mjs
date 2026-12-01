@@ -80,9 +80,17 @@ for (const [grade, unit] of [
   assert.equal(course.practiceSettings(room.modes).modes.length, 10);
   const learners = [];
   for (let i = 0; i < 2; i++) {
-    const joined = (await req('/api/join', { label: String(grade * 10 + i), classId: room.id }))
-      .body;
+    const label = String(grade * 10 + i);
+    const joined = (await req('/api/join', { label, classId: room.id })).body;
+    const legacy = unit === '4-5' && i === 1;
+    if (legacy) {
+      delete joined.lesson.pairCount;
+      await env.DB.prepare('UPDATE students SET lesson=? WHERE class_id=? AND label=?')
+        .bind(JSON.stringify(joined.lesson), room.id, label)
+        .run();
+    }
     learners.push({
+      legacy,
       good: !i,
       auth: { authorization: 'Bearer ' + joined.token },
       lesson: joined.lesson,
@@ -108,6 +116,11 @@ for (const [grade, unit] of [
       invalid = false;
     while (l.queue.length) {
       const t = course.currentExercise(l);
+      if (t.exercise?.kind === 'match') {
+        const count = learner.legacy ? (t.level === 1 ? 2 : 3) : 4;
+        assert.equal(t.exercise.left.length, count);
+        assert.equal(t.exercise.right.length, count);
+      }
       levels.push({ band: l.queue[0].band, level: t.level });
       const copy = (await req('/api/student/me', undefined, learner.auth)).body.lesson;
       assert.deepEqual(

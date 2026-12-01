@@ -5,6 +5,7 @@ export const stationModes = [
   ['sentence', 'cloze', 'audioMatch', 'audioSentence'],
   ['sentence', 'cloze', 'audioCloze', 'dictation'],
 ];
+export const matchingPairCount = 4;
 export const exerciseNames = {
   text: '単語の意味',
   match: 'ことばのペア',
@@ -76,7 +77,7 @@ export function sentenceFor(word) {
     answer: match[0],
   };
 }
-export function materializeExercise(task, state, pool) {
+export function materializeExercise(task, state, pool, pairCount) {
   if (task.rules !== 6) return task;
   const w = task.content,
     mode = task.mode,
@@ -110,7 +111,9 @@ export function materializeExercise(task, state, pool) {
     e.kind = 'match';
     e.instruction =
       mode === 'audioMatch' ? '音を聞いて、英語のペアを選ぼう。' : '英語と日本語のペアを選ぼう。';
-    const pairs = [w, ...peers.slice(0, level === 1 ? 1 : 2)];
+    // Saved sessions without a pair count retain their original answer shape.
+    const count = pairCount ?? (level === 1 ? 2 : 3);
+    const pairs = [w, ...peers.slice(0, count - 1)];
     const leftId = (i) => pairId(task.id + ':left:' + i),
       rightId = (i) => pairId(task.id + ':right:' + i);
     const right = seedOrder(

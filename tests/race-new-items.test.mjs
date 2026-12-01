@@ -284,6 +284,10 @@ for (const mode of [
   swapped = await fullTask();
   assert.equal(swapped.mode, mode);
   assert.notEqual(swapped.word, old.word);
+  if (swapped.exercise?.kind === 'match') {
+    assert.equal(swapped.exercise.left.length, 4);
+    assert.equal(swapped.exercise.right.length, 4);
+  }
   if (swapped.exercise) assert.equal(gradeExercise(swapped, answerFor(swapped)).correct, true);
   result = await answer();
   assert.equal(result.receipt.correct, true);

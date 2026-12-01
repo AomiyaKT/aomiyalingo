@@ -103,6 +103,7 @@ for (const profile of profiles)
           'polls are deterministic',
         );
         if (e.kind === 'match') {
+          assert.equal(e.left.length, history === low ? 2 : 3, 'legacy seed retains its pairs');
           assert.equal(
             gradeExercise(t, JSON.stringify(t.solution.map((p) => t.solution[0]))).valid,
             false,
@@ -112,6 +113,18 @@ for (const profile of profiles)
         }
       }
   }
+for (const mode of ['match', 'audioMatch']) {
+  const smallPool = pool.slice(0, 3);
+  const task = materializeExercise(
+    { id: 'small-pool', content: smallPool[0], mode, station: 0, rules: 6 },
+    { history: [] },
+    smallPool,
+    seeds[0].settings.pairCount,
+  );
+  assert.equal(task.exercise.left.length, 3);
+  assert.equal(task.exercise.right.length, 3);
+  assert.equal(gradeExercise(task, correctAnswer(task)).correct, true);
+}
 function correctAnswer(t) {
   const e = t.exercise;
   if (!e) return t.mode === 'text' ? t.content.meaning : t.content.word;
@@ -168,8 +181,12 @@ for (let station = 0; station < 3; station++) {
         (await env.DB.prepare('SELECT state FROM racers WHERE id=?').bind(p.id).first()).state,
       );
       const original = seeds[state.taskOrder[state.index]];
-      let task = materializeExercise(original, state, pool);
+      let task = materializeExercise(original, state, pool, seeds[0].settings.pairCount);
       assert.equal(view.self.task.id, task.id);
+      if (task.exercise?.kind === 'match') {
+        assert.equal(view.self.task.exercise.left.length, 4);
+        assert.equal(view.self.task.exercise.right.length, 4);
+      }
       if (task.exercise) {
         assert.equal('solution' in view.self.task, false);
         assert.equal('expected' in view.self.task, false);
@@ -195,7 +212,7 @@ for (let station = 0; station < 3; station++) {
         state = JSON.parse(
           (await env.DB.prepare('SELECT state FROM racers WHERE id=?').bind(p.id).first()).state,
         );
-        task = materializeExercise(original, state, pool);
+        task = materializeExercise(original, state, pool, seeds[0].settings.pairCount);
         hinted = true;
       }
       let answer = correctAnswer(task);

@@ -2,6 +2,11 @@
 
 **English** | [日本語](CHANGELOG.ja.md)
 
+## Release 89 - 2026-12-01
+
+- Use four pairs in new text and audio matching exercises in classroom practice and Word Race. A smaller vocabulary set uses the available words.
+- Preserve the original pair count for practice sessions and races already in progress.
+
 ## Release 88 - 2026-11-24
 
 - Give students three distinct course palettes, a start-light sequence, and a checkered finish.

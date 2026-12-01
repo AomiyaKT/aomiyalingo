@@ -1,4 +1,4 @@
-import { stationModes, materializeExercise } from './exercises.mjs';
+import { stationModes, matchingPairCount, materializeExercise } from './exercises.mjs';
 import { endlessTask, endlessMode } from './endless.mjs';
 import { createRaceHistoryReader } from './history.mjs';
 import { raceItemNames as raceItems } from '../../public/shared/race-items.js';
@@ -54,6 +54,7 @@ export function createRaceRules({ words, raceAvatarCatalog, shuffle, spellingCha
   function raceTasks(config) {
     const pool = config.words.filter((w) => w.enabled && config.race.wordIds.includes(w.word)),
       c = { ...config.race, stations: 3, questionsPerStation: config.race.questions };
+    if (c.format === 'adaptive-four') c.pairCount = matchingPairCount;
     const courses = Array.from({ length: 3 }, (_, station) => {
       const available = c.format === 'adaptive-four' ? stationModes[station] : c.modes;
       const modes = Array.from({ length: c.questions }, (_, i) => available[i % available.length]),
@@ -144,7 +145,7 @@ export function createRaceRules({ words, raceAvatarCatalog, shuffle, spellingCha
       : finiteTask(r, state));
   const raceCurrentTask = (r, state) => {
     const task = state.reviewTask || raceMainTask(r, state);
-    return task ? materializeExercise(task, state, racePool(r)) : null;
+    return task ? materializeExercise(task, state, racePool(r), raceSettings(r).pairCount) : null;
   };
   const raceStations = (r) => (raceTaskList(r)[0]?.rules || 1) >= 5;
   const stationSize = (r) => raceSettings(r).questionsPerStation || raceSettings(r).questions;
