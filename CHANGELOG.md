@@ -2,6 +2,10 @@
 
 **English** | [日本語](CHANGELOG.ja.md)
 
+## Release 96 - 2026-12-03
+
+- Use Release 96 as the version shown in the classroom app and on GitHub.
+
 ## Release 90 - 2026-12-03
 
 - Teachers can remove an individual participant from practice or Word Race. Removing a participant also locks new QR joins and reconnecting on another device until the teacher reopens joining.
