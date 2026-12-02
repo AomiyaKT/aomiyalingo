@@ -15,7 +15,7 @@ export function createClassroomAuth({ stmt, hash, now, token, body, json }) {
     if (!value) return null;
     return stmt(
       env,
-      'SELECT s.* FROM students s JOIN classrooms c ON c.id=s.class_id WHERE s.token_hash=? AND s.deleted_at=0 AND c.deleted_at=0',
+      'SELECT s.* FROM students s JOIN classrooms c ON c.id=s.class_id WHERE s.token_hash=? AND c.deleted_at=0',
       await hash(value),
     ).first();
   }

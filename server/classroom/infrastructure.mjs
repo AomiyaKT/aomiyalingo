@@ -42,9 +42,26 @@ function shuffle(a) {
 }
 const validLabel = (value) =>
   /^\d{1,3}$/.test(String(value || '').trim()) && Number(value) > 0 ? String(Number(value)) : null;
+const admissionLocked = (json) =>
+  json({ error: '参加受付はロック中です。先生に相談してください。', code: 'JOIN_LOCKED' }, 403);
+const participationRemoved = (json) =>
+  json({ error: '先生が参加を解除しました。', code: 'PARTICIPATION_REMOVED' }, 401);
 function csvCell(value) {
   const text = String(value ?? '');
   return '"' + (/^[=+@-]/.test(text) ? "'" : '') + text.replaceAll('"', '""') + '"';
 }
 
-export { json, now, token, hash, db, stmt, body, shuffle, validLabel, csvCell };
+export {
+  json,
+  now,
+  token,
+  hash,
+  db,
+  stmt,
+  body,
+  shuffle,
+  validLabel,
+  csvCell,
+  admissionLocked,
+  participationRemoved,
+};

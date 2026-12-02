@@ -2,6 +2,11 @@
 
 **English** | [日本語](CHANGELOG.ja.md)
 
+## Release 90 - 2026-12-03
+
+- Teachers can remove an individual participant from practice or Word Race. Removing a participant also locks new QR joins and reconnecting on another device until the teacher reopens joining.
+- Students with an active session can continue. Practice records go to the recycle bin, and removed racers leave the rankings.
+
 ## Release 89 - 2026-12-01
 
 - Use four pairs in new text and audio matching exercises in classroom practice and Word Race. A smaller vocabulary set uses the available words.

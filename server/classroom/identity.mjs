@@ -1,3 +1,5 @@
+import { admissionLocked } from './infrastructure.mjs';
+
 export function createClassroomIdentity({
   stmt,
   json,
@@ -31,6 +33,7 @@ export function createClassroomIdentity({
         String(data.classId || ''),
       ).first();
       if (!room) return json({ error: '授業は終了しています。' }, 409);
+      if (room.join_locked) return admissionLocked(json);
       if (
         !(await stmt(
           env,
@@ -128,6 +131,7 @@ export function createClassroomIdentity({
             'SELECT * FROM classrooms WHERE active=1 AND accepting=1 AND ended=0 ORDER BY created DESC LIMIT 1',
           ).first();
       if (!room) return json({ error: '先生がクラスを開始するまで、お待ちください。' }, 409);
+      if (room.join_locked) return admissionLocked(json);
       const existing = await stmt(
         env,
         'SELECT * FROM students WHERE class_id=? AND label=? AND deleted_at=0',
@@ -138,7 +142,7 @@ export function createClassroomIdentity({
         const value = token();
         const updated = await stmt(
           env,
-          'UPDATE students SET token_hash=?,revision=revision+1,last_seen=? WHERE id=? AND token_hash=? AND revision=? AND deleted_at=0 AND EXISTS (SELECT 1 FROM classrooms WHERE id=? AND deleted_at=0)',
+          'UPDATE students SET token_hash=?,revision=revision+1,last_seen=? WHERE id=? AND token_hash=? AND revision=? AND deleted_at=0 AND EXISTS (SELECT 1 FROM classrooms WHERE id=? AND deleted_at=0 AND join_locked=0)',
           await hash(value),
           now(),
           existing.id,
@@ -154,6 +158,8 @@ export function createClassroomIdentity({
           'SELECT * FROM students WHERE id=? AND deleted_at=0',
           existing.id,
         ).first();
+        if (!saved)
+          return json({ error: '参加情報が変わりました。もう一度再接続してください。' }, 409);
         return json({
           id: saved.id,
           token: value,

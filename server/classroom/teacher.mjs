@@ -157,7 +157,7 @@ export function createClassroomTeacher(runtime) {
           ),
           stmt(
             env,
-            'UPDATE classrooms SET active=1,ended=0,accepting=1,paused=0 WHERE id=? AND deleted_at=0',
+            'UPDATE classrooms SET active=1,ended=0,accepting=1,paused=0,join_locked=0 WHERE id=? AND deleted_at=0',
             room.id,
           ),
         ]);
@@ -177,8 +177,9 @@ export function createClassroomTeacher(runtime) {
       else
         await stmt(
           env,
-          'UPDATE classrooms SET accepting=? WHERE id=? AND deleted_at=0',
-          action === 'join-open' ? 1 : 0,
+          action === 'join-open'
+            ? 'UPDATE classrooms SET accepting=1,join_locked=0 WHERE id=? AND deleted_at=0'
+            : 'UPDATE classrooms SET accepting=0 WHERE id=? AND deleted_at=0',
           room.id,
         ).run();
       const updated = await stmt(
@@ -209,12 +210,15 @@ export function createClassroomTeacher(runtime) {
     if (p === '/api/teacher/records-delete' && req.method === 'POST') {
       const data = await body(req),
         classId = String(data.classId || ''),
+        lockJoining = data.lockJoining === true,
         room = await stmt(
           env,
           'SELECT * FROM classrooms WHERE id=? AND deleted_at=0',
           classId,
         ).first();
       if (!room) return json({ error: 'クラスが見つかりません。' }, 404);
+      if (lockJoining && (!room.active || data.scope !== 'student'))
+        return json({ error: '参加を解除する生徒を確認してください。' }, 409);
       if (
         data.confirm !== true ||
         data.classTitle !== room.title ||
@@ -236,33 +240,38 @@ export function createClassroomTeacher(runtime) {
       }
       const id = crypto.randomUUID(),
         time = now();
-      await db(env).batch([
+      const result = await db(env).batch([
         st
           ? stmt(
               env,
-              "UPDATE recovery_requests SET status='denied' WHERE class_id=? AND (label=? OR student_id=?)",
+              'INSERT INTO record_trash (id,class_id,scope,label,created) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM students s JOIN classrooms c ON c.id=s.class_id WHERE s.id=? AND s.class_id=? AND s.label=? AND s.deleted_at=0 AND c.deleted_at=0 AND (?=0 OR (c.active=1 AND c.ended=0)))',
+              id,
+              classId,
+              data.scope,
+              st.label,
+              time,
+              st.id,
               classId,
               st.label,
-              st.id,
+              lockJoining ? 1 : 0,
             )
-          : stmt(env, "UPDATE recovery_requests SET status='denied' WHERE class_id=?", classId),
-        stmt(
-          env,
-          'INSERT INTO record_trash (id,class_id,scope,label,created) VALUES (?,?,?,?,?)',
-          id,
-          classId,
-          data.scope,
-          st?.label || null,
-          time,
-        ),
+          : stmt(
+              env,
+              'INSERT INTO record_trash (id,class_id,scope,label,created) VALUES (?,?,?,?,?)',
+              id,
+              classId,
+              data.scope,
+              null,
+              time,
+            ),
         st
           ? stmt(
               env,
-              'UPDATE students SET deleted_at=?,trash_id=?,revision=revision+1 WHERE id=? AND class_id=? AND deleted_at=0',
+              'UPDATE students SET deleted_at=?,trash_id=?,revision=revision+1 WHERE id=? AND EXISTS (SELECT 1 FROM record_trash WHERE id=?)',
               time,
               id,
               st.id,
-              classId,
+              id,
             )
           : stmt(
               env,
@@ -271,7 +280,29 @@ export function createClassroomTeacher(runtime) {
               id,
               classId,
             ),
+        st
+          ? stmt(
+              env,
+              "UPDATE recovery_requests SET status='denied' WHERE class_id=? AND (label=? OR student_id=?) AND EXISTS (SELECT 1 FROM record_trash WHERE id=?)",
+              classId,
+              st.label,
+              st.id,
+              id,
+            )
+          : stmt(env, "UPDATE recovery_requests SET status='denied' WHERE class_id=?", classId),
+        ...(lockJoining
+          ? [
+              stmt(
+                env,
+                'UPDATE classrooms SET accepting=0,join_locked=1 WHERE id=? AND EXISTS (SELECT 1 FROM record_trash WHERE id=?)',
+                classId,
+                id,
+              ),
+            ]
+          : []),
       ]);
+      if (!Number(result[0].meta?.changes))
+        return json({ error: '状態が変わりました。表示を更新してください。' }, 409);
       return json({ ok: true, trashId: id });
     }
     if (p === '/api/teacher/records-restore' && req.method === 'POST') {

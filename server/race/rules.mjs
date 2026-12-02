@@ -197,6 +197,7 @@ export function createRaceRules({ words, raceAvatarCatalog, shuffle, spellingCha
     endless: raceEndless(r),
     rules: raceTaskList(r)[0]?.rules || 1,
     accepting: raceAccepting(r),
+    ...(r.join_locked ? { joinLocked: true } : {}),
   });
   function raceLearning(s, total = 24) {
     const summary = raceHistory(s).all;

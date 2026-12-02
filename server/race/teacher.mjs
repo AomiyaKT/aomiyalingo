@@ -104,6 +104,47 @@ export function createTeacherRaceHandler({
         return json({ error: 'レースの状態が変更されました。表示を更新してください。' }, 409);
       return json({ ok: true });
     }
+    if (path.endsWith('/remove-player') && req.method === 'POST') {
+      const data = await body(req);
+      if (data.confirm !== true || !data.playerId || !data.label)
+        return json({ error: '参加を解除する生徒を確認してください。' }, 400);
+      const r = await raceRoom(env, String(data.raceId || ''));
+      if (!r) return json({ error: 'レースが見つかりません。' }, 404);
+      if (r.status === 'finished') return json({ error: 'レースは終了しています。' }, 409);
+      const player = await stmt(
+        env,
+        'SELECT id FROM racers WHERE id=? AND race_id=? AND label=? AND removed_at=0',
+        String(data.playerId),
+        r.id,
+        data.label,
+      ).first();
+      if (!player) return json({ error: '状態が変わりました。表示を更新してください。' }, 409);
+      const stamp = now();
+      const result = await db(env).batch([
+        stmt(
+          env,
+          'UPDATE racers SET removed_at=?,revision=revision+1 WHERE id=? AND race_id=? AND label=? AND removed_at=0 AND EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND revision=?)',
+          stamp,
+          player.id,
+          r.id,
+          data.label,
+          r.id,
+          r.revision,
+        ),
+        stmt(
+          env,
+          'UPDATE races SET join_closed=1,join_locked=1,revision=revision+1 WHERE id=? AND deleted_at=0 AND revision=? AND EXISTS (SELECT 1 FROM racers WHERE id=? AND race_id=? AND removed_at=?)',
+          r.id,
+          r.revision,
+          player.id,
+          r.id,
+          stamp,
+        ),
+      ]);
+      if (!Number(result[0].meta?.changes))
+        return json({ error: '状態が変わりました。表示を更新してください。' }, 409);
+      return json(await raceBoard(env, await raceRoom(env, r.id), true));
+    }
     const id = url.searchParams.get('race');
     if (path.endsWith('/current') && req.method === 'GET') {
       const latest = await stmt(
@@ -113,7 +154,7 @@ export function createTeacherRaceHandler({
       const deleted = (
         await stmt(
           env,
-          'SELECT r.id,r.title,r.revision,r.deleted_at,COUNT(p.id) AS players FROM races r LEFT JOIN racers p ON p.race_id=r.id WHERE r.deleted_at>0 GROUP BY r.id ORDER BY r.deleted_at DESC',
+          'SELECT r.id,r.title,r.revision,r.deleted_at,COUNT(p.id) AS players FROM races r LEFT JOIN racers p ON p.race_id=r.id AND p.removed_at=0 WHERE r.deleted_at>0 GROUP BY r.id ORDER BY r.deleted_at DESC',
         ).all()
       ).results;
       return json({
@@ -138,8 +179,9 @@ export function createTeacherRaceHandler({
         if (r.status === 'finished') return json({ error: 'レースは終了しています。' }, 409);
         const updated = await stmt(
           env,
-          'UPDATE races SET join_closed=?,revision=revision+1 WHERE id=? AND deleted_at=0 AND revision=?',
-          data.action === 'closeJoin' ? 1 : 0,
+          data.action === 'openJoin'
+            ? 'UPDATE races SET join_closed=0,join_locked=0,revision=revision+1 WHERE id=? AND deleted_at=0 AND revision=?'
+            : 'UPDATE races SET join_closed=1,revision=revision+1 WHERE id=? AND deleted_at=0 AND revision=?',
           r.id,
           r.revision,
         ).run();
@@ -157,7 +199,7 @@ export function createTeacherRaceHandler({
           changes = [
             stmt(
               env,
-              "UPDATE races SET station=?,station_token=?,status='running',remaining_ms=?,elapsed_ms=0,started_at=?,revision=revision+1 WHERE id=? AND revision=? AND status='intermission' AND (SELECT COUNT(*) FROM racers WHERE race_id=?)=? AND NOT EXISTS (SELECT 1 FROM json_each(?) expected WHERE NOT EXISTS (SELECT 1 FROM racers p WHERE p.race_id=? AND p.id=json_extract(expected.value,'$[0]') AND p.revision=json_extract(expected.value,'$[1]')))",
+              "UPDATE races SET station=?,station_token=?,status='running',remaining_ms=?,elapsed_ms=0,started_at=?,revision=revision+1 WHERE id=? AND revision=? AND status='intermission' AND (SELECT COUNT(*) FROM racers WHERE race_id=? AND removed_at=0)=? AND NOT EXISTS (SELECT 1 FROM json_each(?) expected WHERE NOT EXISTS (SELECT 1 FROM racers p WHERE p.race_id=? AND p.id=json_extract(expected.value,'$[0]') AND p.revision=json_extract(expected.value,'$[1]')))",
               station,
               transition,
               raceSettings(r).minutes * 60000,

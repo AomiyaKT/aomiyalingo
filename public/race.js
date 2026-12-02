@@ -41,7 +41,8 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
     lastStage = null,
     lastItem = null,
     lastCelebration = null,
-    reconnectTarget = null;
+    reconnectTarget = null,
+    removedRaceId = null;
   const preparation = !isTeacher ? window.aomiAudioPreparation : null;
   if (preparation)
     createAudioPreparationPanel({
@@ -997,15 +998,22 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
                 : result.race.total + '問・制限時間' + result.race.settings.minutes + '分。') +
             '自分のペースで挑戦しよう。'
           : '先生のレースに参加しよう。';
-        if (!reconnectTarget)
-          q('#entry-message').textContent = result.race?.accepting
-            ? '「' +
-              result.race.title +
-              '」' +
-              (result.race.status === 'lobby'
-                ? '参加受付中'
-                : '途中参加できます。自分のペースで挑戦しよう！')
-            : '先生が参加受付を始めるまで、お待ちください。';
+        if (!reconnectTarget) {
+          const race = result.race;
+          q('#entry-message').textContent =
+            race?.id && race.id === removedRaceId
+              ? '先生が参加を解除しました。'
+              : race?.joinLocked && race.status !== 'finished'
+                ? '参加受付はロック中です。先生に相談してください。'
+                : race?.accepting
+                  ? '「' +
+                    race.title +
+                    '」' +
+                    (race.status === 'lobby'
+                      ? '参加受付中'
+                      : '途中参加できます。自分のペースで挑戦しよう！')
+                  : '先生が参加受付を始めるまで、お待ちください。';
+        }
         syncJoinEntry();
       }
     } catch (e) {
@@ -1019,9 +1027,10 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
           studentController.invalidate();
           lifecycle.epoch++;
           const revoked = session;
+          if (e.code === 'PARTICIPATION_REMOVED') removedRaceId = revoked?.raceId ?? null;
           q('#race-number').value = revoked?.label || q('#race-number').value;
           reconnectTarget =
-            e.status === 401 && revoked
+            e.status === 401 && e.code !== 'PARTICIPATION_REMOVED' && revoked
               ? { raceId: revoked.raceId, label: String(revoked.label) }
               : null;
           q('#race-reconnect').hidden = !reconnectTarget;
@@ -1039,7 +1048,7 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
           q('#change-race').hidden = true;
         }
         q(session ? '#race-status' : '#entry-message').textContent =
-          !session && e.status === 401
+          !session && e.status === 401 && e.code !== 'PARTICIPATION_REMOVED'
             ? '別の画面で参加しています。この画面から戻るには再接続してください。'
             : e.message || '接続を確認してください。';
       }
@@ -1227,6 +1236,7 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
       if (busy) return;
       const label = q('#race-number').value;
       if (takeover && reconnectTarget?.label !== label) return;
+      removedRaceId = null;
       lifecycle.epoch++;
       busy = true;
       q('#join-race').disabled = true;

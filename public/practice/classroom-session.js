@@ -261,16 +261,19 @@ export function createClassroomSession({
     pauseDialog.close();
     return openJoin();
   };
-  function revoked(owner) {
+  function revoked(owner, error) {
     if (!owner || session !== owner) return;
     watching = false;
     paused = true;
     stopAudio();
-    showStatus('別の画面で参加しています。この画面から戻るには再接続してください。', true);
+    const removed = error?.code === 'PARTICIPATION_REMOVED';
+    const message = removed
+      ? '先生が参加を解除しました。'
+      : '別の画面で参加しています。この画面から戻るには再接続してください。';
+    showStatus(message, true);
     q('#paused-title').textContent = '参加を確認してください';
-    q('#paused-message').textContent =
-      '別の画面で参加しています。この画面から戻るには再接続してください。';
-    q('#paused-reconnect').hidden = false;
+    q('#paused-message').textContent = message;
+    q('#paused-reconnect').hidden = removed;
     if (!pauseDialog.open) pauseDialog.showModal();
   }
   const transactions = createPracticeTransactions({
@@ -291,7 +294,7 @@ export function createClassroomSession({
       }
     },
     onError(e, kind) {
-      if (e.status === 401) revoked(session);
+      if (e.status === 401) revoked(session, e);
       else
         showStatus(
           kind === 'answer' && (!e.status || e.status >= 500)
@@ -366,7 +369,7 @@ export function createClassroomSession({
         }
       }
     } catch (e) {
-      if (e.status === 401) revoked(owner);
+      if (e.status === 401) revoked(owner, e);
     } finally {
       checking = false;
     }

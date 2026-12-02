@@ -23,7 +23,9 @@ export function createTeacherRaceView({
   const drawRecords = createRaceRecords(q('#race-private-records'));
   let trashSignature = null,
     shellSignature = null,
-    musicSignature = null;
+    musicSignature = null,
+    moderationSignature = null,
+    moderationRace = null;
   function drawTeacher(result, { silent = false } = {}) {
     const previousRace = getData()?.race?.id;
     const preparing = isPreparing();
@@ -39,6 +41,7 @@ export function createTeacherRaceView({
       r?.station,
       r?.rules,
       r?.accepting,
+      r?.joinLocked,
       preparing,
       isBusy(),
       !!result.race,
@@ -132,11 +135,14 @@ export function createTeacherRaceView({
         ? '新しい参加だけを止めます。参加済みの生徒は続けられます。'
         : '新しい生徒がQRから参加できるようにします。';
       q('#race-end').hidden = !r || r.status === 'finished';
-      q('#race-join-status').textContent = r?.accepting
-        ? r.status === 'lobby'
-          ? '参加受付中'
-          : '途中参加できます'
-        : '参加受付は終了';
+      q('#race-join-status').textContent =
+        r?.joinLocked && r.status !== 'finished'
+          ? '参加受付はロック中'
+          : r?.accepting
+            ? r.status === 'lobby'
+              ? '参加受付中'
+              : '途中参加できます'
+            : '参加受付は終了';
       q('#race-qr-title').textContent = r?.status === 'finished' ? '記録保存済み' : '生徒用QR';
       q('#race-qr-help').dataset.help =
         r?.status === 'finished'
@@ -173,6 +179,7 @@ export function createTeacherRaceView({
               ? '総合ライブ順位 · コース ' + (r.station + 1) + ' / 3'
               : 'ライブ順位';
     }
+    drawModeration(r, players);
     timingTower(q('#teacher-race-lanes'), players);
     drawStationResults(q('#teacher-station-results'), result);
     q('#teacher-race-podium').hidden = r?.status !== 'finished';
@@ -182,6 +189,35 @@ export function createTeacherRaceView({
     q('#race-export').hidden = !r;
     if (r) q('#race-export').href = '/api/teacher/race/export?race=' + encodeURIComponent(r.id);
     drawRecords(result);
+  }
+
+  function drawModeration(race, players) {
+    const panel = q('#race-moderation');
+    const visible = !!race && race.status !== 'finished' && players.length > 0;
+    if (panel.hidden !== !visible) panel.hidden = !visible;
+    if (!visible) return;
+    const select = q('#race-moderation-student');
+    const options = players
+      .map(({ id, label }) => [id, label])
+      .sort((a, b) => Number(a[1]) - Number(b[1]));
+    const signature = JSON.stringify([race.id, options]);
+    if (moderationSignature !== signature) {
+      const selected = moderationRace === race.id ? select.value : '';
+      moderationSignature = signature;
+      moderationRace = race.id;
+      const placeholder = make('option', '出席番号を選んでください');
+      placeholder.value = '';
+      select.replaceChildren(placeholder);
+      for (const [id, label] of options) {
+        const option = make('option', '出席番号 ' + label);
+        option.value = id;
+        select.append(option);
+      }
+      if (options.some(([id]) => id === selected)) select.value = selected;
+    }
+    const disabled = isBusy() || !select.value;
+    const button = q('#race-remove-player');
+    if (button.disabled !== disabled) button.disabled = disabled;
   }
 
   function renderRaceTrash(result) {

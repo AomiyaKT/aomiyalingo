@@ -50,6 +50,22 @@
   margin-top: 18px;
   white-space: normal;
 }
+.teacher-page #student-rows .detail-button + .detail-button {
+  margin-inline-start: 6px;
+}
+.teacher-page #student-rows .detail-button + .detail-button:not(:disabled) {
+  color: #9f2424;
+}
+#race-moderation:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  text-align: start;
+}
+#race-moderation select {
+  width: 100%;
+  min-width: 0;
+}
 .race-secondary-controls {
   display: flex;
   flex-direction: column;

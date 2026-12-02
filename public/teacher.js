@@ -281,6 +281,9 @@ const renderRoster = createTeacherRoster({
   host: tq('#student-rows'),
   make: el,
   modeNames,
+  onRemove(id) {
+    confirmRecordsDelete('student', id, true);
+  },
   onDetail(id) {
     selectedStudent = id;
     renderDetail();
@@ -313,9 +316,11 @@ function render(data) {
       ? '終了 · 記録保存済み'
       : room.paused
         ? '一時停止中'
-        : room.accepting
-          ? '練習中 · 参加受付中'
-          : '練習中 · 参加締切',
+        : room.join_locked
+          ? '参加受付はロック中'
+          : room.accepting
+            ? '練習中 · 参加受付中'
+            : '練習中 · 参加締切',
   );
   tq('#room-state').dataset.state = !room?.active ? 'ended' : room.paused ? 'paused' : 'active';
   tq('#delete-ended-class').hidden = !room || !!room.active;
@@ -352,7 +357,7 @@ function render(data) {
     '#waiting-students',
     room?.active ? '生徒の参加を待っています…' : 'この授業の参加記録はありません。',
   );
-  renderRoster(room?.id || classId, data.students);
+  renderRoster(room?.id || classId, data.students, !!room?.active && !projecting);
   renderPracticePanels(data, summary);
   renderRecovery(data.recovery || []);
   renderMastery(data.students);
@@ -571,11 +576,12 @@ function renderRecords(data) {
 tq('#record-student').onchange = () => {
   tq('#delete-student-record').disabled = !tq('#record-student').value;
 };
-function confirmRecordsDelete(scope) {
+function confirmRecordsDelete(scope, studentId = tq('#record-student').value, lockJoining = false) {
   const data = lastData,
     room = data?.classroom;
-  if (!room || room.id !== classId || recordsBusy) return;
-  const st = data.students.find((s) => s.id === tq('#record-student').value);
+  if (!room || room.id !== classId || recordsBusy || controlsBusy || (lockJoining && !room.active))
+    return;
+  const st = data.students.find((s) => s.id === studentId);
   if (scope === 'student' && !st) return;
   deleteRecordsAction = {
     classId: room.id,
@@ -583,9 +589,13 @@ function confirmRecordsDelete(scope) {
     scope,
     confirm: true,
     ...(scope === 'student' ? { studentId: st.id, label: st.label } : {}),
+    ...(lockJoining ? { lockJoining: true } : {}),
   };
-  tq('#delete-records-title').textContent =
-    scope === 'student' ? 'この生徒の記録を削除しますか？' : 'このクラスの記録をすべて消しますか？';
+  tq('#delete-records-title').textContent = lockJoining
+    ? 'この生徒の参加を解除しますか？'
+    : scope === 'student'
+      ? 'この生徒の記録を削除しますか？'
+      : 'このクラスの記録をすべて消しますか？';
   tq('#delete-records-target').textContent =
     room.title +
     (scope === 'student' ? ' · 出席番号 ' + st.label : ' · ' + data.students.length + '人');
@@ -593,9 +603,15 @@ function confirmRecordsDelete(scope) {
     scope === 'student'
       ? 'この生徒の成績・回答履歴・参加情報を回収箱に移します。他の生徒の記録は残ります。'
       : 'このクラス全員の成績・回答履歴・参加情報を回収箱に移します。他のクラスの記録は残ります。';
+  tq('#delete-records-warning').textContent = lockJoining
+    ? '先生が受付を再開するまで、新規参加と別の端末からの再接続を止めます。参加中の他の生徒は続けられます。'
+    : '記録は回収箱から戻せます。参加中の生徒は参加解除されます。新しく練習する場合は、QRから参加してください。';
   tq('#delete-records-error').hidden = true;
-  tq('#delete-records-confirm').textContent =
-    scope === 'student' ? 'この生徒の記録を削除' : 'このクラスの記録をすべて消す';
+  tq('#delete-records-confirm').textContent = lockJoining
+    ? '参加を解除して受付をロック'
+    : scope === 'student'
+      ? 'この生徒の記録を削除'
+      : 'このクラスの記録をすべて消す';
   deleteRecordsDialog.showModal();
   tq('#delete-records-cancel').focus();
 }
@@ -626,6 +642,9 @@ tq('#delete-records-confirm').onclick = async () => {
       selectedStudent = ids.has(selectedStudent) ? null : selectedStudent;
       render({
         ...lastData,
+        ...(action.lockJoining
+          ? { classroom: { ...lastData.classroom, accepting: 0, join_locked: 1 } }
+          : {}),
         trash: [
           {
             id: removed.trashId,
@@ -649,6 +668,7 @@ tq('#delete-records-confirm').onclick = async () => {
       action.scope === 'student'
         ? '出席番号 ' + action.label + ' の記録を回収箱に移しました。'
         : 'このクラスの記録を回収箱に移しました。';
+    if (action.lockJoining) message('生徒の参加を解除し、受付をロックしました。');
     interactionEffects.sound('save');
   } catch (e) {
     tq('#delete-records-error').textContent =

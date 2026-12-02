@@ -107,7 +107,7 @@ export function createRaceService({
       const prior = (
         await stmt(
           env,
-          "SELECT racers.state,races.tasks FROM racers JOIN races ON races.id=racers.race_id WHERE racers.label=? AND races.deleted_at=0 AND races.status='finished' AND races.created<? ORDER BY races.created DESC LIMIT 10",
+          "SELECT racers.state,races.tasks FROM racers JOIN races ON races.id=racers.race_id WHERE racers.label=? AND racers.removed_at=0 AND races.deleted_at=0 AND races.status='finished' AND races.created<? ORDER BY races.created DESC LIMIT 10",
           p.label,
           r.created,
         ).all()

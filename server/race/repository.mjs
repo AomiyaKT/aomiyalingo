@@ -23,7 +23,7 @@ export function createRaceRepository({
     return r;
   }
   async function raceRacers(env, id) {
-    return (await stmt(env, 'SELECT * FROM racers WHERE race_id=? ORDER BY number', id).all())
+    return (await stmt(env, 'SELECT * FROM racers WHERE race_id=? AND removed_at=0 ORDER BY number', id).all())
       .results;
   }
   async function raceSave(env, p, state, r, running = true) {

@@ -1,3 +1,5 @@
+import { admissionLocked, participationRemoved } from '../classroom/infrastructure.mjs';
+
 export function createStudentRaceHandler({
   raceTaskList,
   grade,
@@ -46,9 +48,10 @@ export function createStudentRaceHandler({
     if (!label) return json({ error: '出席番号を1〜999で入力してください。' }, 400);
     const r = await raceRoom(env, String(data.raceId || ''));
     if (!r) return json({ error: '参加受付は終了しました。次のレースを待ってください。' }, 409);
+    if (r.join_locked) return admissionLocked(json);
     const existing = await stmt(
       env,
-      'SELECT * FROM racers WHERE race_id=? AND label=?',
+      'SELECT * FROM racers WHERE race_id=? AND label=? AND removed_at=0',
       r.id,
       label,
     ).first();
@@ -56,7 +59,7 @@ export function createStudentRaceHandler({
       const value = token();
       const updated = await stmt(
         env,
-        'UPDATE racers SET token_hash=?,revision=revision+1,last_seen=? WHERE id=? AND token_hash=? AND revision=? AND EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0)',
+        'UPDATE racers SET token_hash=?,revision=revision+1,last_seen=? WHERE id=? AND token_hash=? AND revision=? AND removed_at=0 AND EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND join_locked=0)',
         await hash(value),
         now(),
         existing.id,
@@ -67,6 +70,7 @@ export function createStudentRaceHandler({
       if (!Number(updated.meta?.changes))
         return json({ error: '参加情報が変わりました。もう一度再接続してください。' }, 409);
       const saved = await stmt(env, 'SELECT * FROM racers WHERE id=?', existing.id).first();
+      if (saved.removed_at) return participationRemoved(json);
       return json({
         token: value,
         reconnected: true,
@@ -126,7 +130,7 @@ export function createStudentRaceHandler({
     try {
       const inserted = await stmt(
         env,
-        "INSERT INTO racers (id,race_id,label,number,token_hash,state,last_seen) SELECT ?,?,?,(SELECT COALESCE(MAX(number),0)+1 FROM racers WHERE race_id=?),?,?,? WHERE EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND join_closed=0 AND (status='lobby' OR (?=1 AND status IN ('running','paused')))) AND (SELECT COUNT(*) FROM racers WHERE race_id=?)<60",
+        "INSERT INTO racers (id,race_id,label,number,token_hash,state,last_seen) SELECT ?,?,?,(SELECT COALESCE(MAX(number),0)+1 FROM racers WHERE race_id=?),?,?,? WHERE EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND join_closed=0 AND (status='lobby' OR (?=1 AND status IN ('running','paused')))) AND (SELECT COUNT(*) FROM racers WHERE race_id=? AND removed_at=0)<60",
         id,
         r.id,
         label,
@@ -264,6 +268,7 @@ export function createStudentRaceHandler({
         ? await stmt(env, 'SELECT * FROM racers WHERE token_hash=?', await hash(value)).first()
         : null;
     if (!p) return json({ error: 'もう一度レースに参加してください。' }, 401);
+    if (p.removed_at) return participationRemoved(json);
     const r = await raceRoom(env, p.race_id);
     if (!r) return json({ error: 'レースが見つかりません。' }, 404);
     if (path.endsWith('/me') && req.method === 'GET') {

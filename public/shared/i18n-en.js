@@ -402,6 +402,20 @@ export const englishUI = {
   '回答を保存できませんでした。': 'Could not save the answer.',
   '引き継ぎが許可されませんでした。先生に相談してください。':
     'Device transfer was not approved. Ask your teacher for help.',
+  参加を解除: 'Remove student',
+  参加を解除する生徒: 'Student to remove',
+  'この生徒の参加を解除しますか？': 'Remove this student?',
+  参加を解除して受付をロック: 'Remove and lock joining',
+  参加受付はロック中: 'Joining is locked',
+  '先生が受付を再開するまで、新規参加と別の端末からの再接続を止めます。参加中の他の生徒は続けられます。':
+    'New joins and reconnecting on another device are blocked until the teacher reopens joining. Students already connected can continue.',
+  '出席番号 {{0}} の参加を解除します。先生が受付を再開するまで、新規参加と別の端末からの再接続を止めます。参加中の他の生徒は続けられます。':
+    'Remove student {{0}}. New joins and reconnecting on another device are blocked until the teacher reopens joining. Students already connected can continue.',
+  '出席番号 {{0}} の参加を解除': 'Remove student {{0}}',
+  '生徒の参加を解除し、受付をロックしました。': 'Student removed and joining locked.',
+  '参加受付はロック中です。先生に相談してください。': 'Joining is locked. Please ask your teacher.',
+  '先生が参加を解除しました。': 'Your teacher removed you from this session.',
+  '参加を解除する生徒を確認してください。': 'Confirm which student to remove.',
   'この端末の参加は解除されました。先生に相談してください。':
     'This device has been removed from the class. Ask your teacher for help.',
   参加を確認してください: 'Check your participation',

@@ -320,6 +320,40 @@ export function createTeacherRaceController({
       if (getData()) drawTeacher(getData());
     }
   }
+  q('#race-moderation-student').onchange = (event) => {
+    q('#race-remove-player').disabled = lifecycle.busy || !event.target.value;
+  };
+  q('#race-remove-player').onclick = () => {
+    const data = getData();
+    const race = data?.race;
+    const player = data?.players.find((p) => p.id === q('#race-moderation-student').value);
+    if (lifecycle.busy || !race || !player || race.status === 'finished') return;
+    confirm(
+      'この生徒の参加を解除しますか？',
+      '出席番号 ' +
+        player.label +
+        ' の参加を解除します。先生が受付を再開するまで、新規参加と別の端末からの再接続を止めます。参加中の他の生徒は続けられます。',
+      async () => {
+        lifecycle.busy = true;
+        lifecycle.epoch++;
+        try {
+          const result = await api('/api/teacher/race/remove-player', {
+            raceId: race.id,
+            playerId: player.id,
+            label: player.label,
+            confirm: true,
+          });
+          drawTeacher(result);
+          effects.sound('save');
+        } finally {
+          lifecycle.busy = false;
+          if (getData()) drawTeacher(getData());
+        }
+      },
+      '参加を解除して受付をロック',
+      true,
+    );
+  };
   q('#race-join-toggle').onclick = () =>
     control(getData().race.accepting ? 'closeJoin' : 'openJoin').catch(
       (e) => (q('#board-race-status').textContent = e.message),

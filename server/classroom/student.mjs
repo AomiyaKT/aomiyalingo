@@ -1,4 +1,5 @@
 import { createClassroomGrading } from './grading.mjs';
+import { participationRemoved } from './infrastructure.mjs';
 export function createClassroomStudent(runtime) {
   const {
     student,
@@ -19,6 +20,7 @@ export function createClassroomStudent(runtime) {
     const p = url.pathname;
     const s = await student(req, env);
     if (!s) return json({ error: 'もう一度参加してください。' }, 401);
+    if (s.deleted_at) return participationRemoved(json);
     const room = await stmt(
       env,
       'SELECT * FROM classrooms WHERE id=? AND deleted_at=0',

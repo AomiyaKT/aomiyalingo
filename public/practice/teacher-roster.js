@@ -4,7 +4,7 @@ import {
 } from '../shared/i18n.js';
 
 // Keep controls attached while polling: rebuilding a row also discards keyboard focus.
-export function createTeacherRoster({ host, make, modeNames, onDetail, now = Date.now }) {
+export function createTeacherRoster({ host, make, modeNames, onDetail, onRemove, now = Date.now }) {
   const rows = new Map();
   let owner;
 
@@ -26,11 +26,29 @@ export function createTeacherRoster({ host, make, modeNames, onDetail, now = Dat
     const button = make('button', '回答を見る', 'detail-button');
     button.onclick = () => onDetail(id);
     actions.append(button);
+    const remove = onRemove && make('button', '参加を解除', 'detail-button');
+    if (remove) {
+      remove.type = 'button';
+      remove.onclick = () => onRemove(id);
+      actions.append(remove);
+    }
     row.append(number, progress, current, attempts, accuracy, review, activity, actions);
-    return { row, number, count, fill, current, attempts, accuracy, review, activity, button };
+    return {
+      row,
+      number,
+      count,
+      fill,
+      current,
+      attempts,
+      accuracy,
+      review,
+      activity,
+      button,
+      remove,
+    };
   }
 
-  function update(view, student, time) {
+  function update(view, student, time, canRemove) {
     setTextIfChanged(view.number, student.label);
     setTextIfChanged(view.count, student.completed + ' / ' + student.total);
     const width =
@@ -70,9 +88,17 @@ export function createTeacherRoster({ host, make, modeNames, onDetail, now = Dat
     const activityClass = age < 45000 ? 'good' : '';
     if (view.activity.className !== activityClass) view.activity.className = activityClass;
     setAttributeIfChanged(view.button, 'aria-label', '出席番号 ' + student.label + ' の回答を見る');
+    if (view.remove) {
+      if (view.remove.hidden !== !canRemove) view.remove.hidden = !canRemove;
+      setAttributeIfChanged(
+        view.remove,
+        'aria-label',
+        '出席番号 ' + student.label + ' の参加を解除',
+      );
+    }
   }
 
-  return function renderRoster(classId, students) {
+  return function renderRoster(classId, students, canRemove = false) {
     if (owner !== classId) {
       owner = classId;
       rows.clear();
@@ -91,7 +117,7 @@ export function createTeacherRoster({ host, make, modeNames, onDetail, now = Dat
         view = create(student.id);
         rows.set(student.id, view);
       }
-      update(view, student, time);
+      update(view, student, time, canRemove);
       if (host.children[index] !== view.row)
         host.insertBefore(view.row, host.children[index] || null);
     });
