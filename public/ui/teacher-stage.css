@@ -39,7 +39,7 @@
   overflow-wrap: anywhere;
   margin: 0 0 8px;
 }
-.race-teacher .race-controls:has(#race-pause:not([hidden])) :is(#race-pause, #race-end) {
+.race-teacher .race-controls:has(#race-pause:not([hidden])) :is(#race-pause, #race-end-station, #race-end) {
   min-height: 56px;
   min-width: 150px;
   font-weight: 800;
@@ -178,7 +178,7 @@
       font-size: 14px;
       margin: 0;
     }
-    & .race-controls :is(#race-pause, #race-end) {
+    & .race-controls :is(#race-pause, #race-end-station, #race-end) {
       min-height: 46px;
       min-width: 140px;
     }

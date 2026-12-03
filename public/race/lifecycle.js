@@ -4,6 +4,7 @@ const transitions = Object.freeze({
   start: { from: ['lobby'], to: 'running' },
   pause: { from: ['running'], to: 'paused' },
   resume: { from: ['paused'], to: 'running' },
+  endStation: { from: ['running', 'paused'], to: 'intermission' },
   nextStation: { from: ['intermission'], to: 'running' },
   end: { from: ['lobby', 'running', 'paused', 'intermission', 'finished'], to: 'finished' },
 });

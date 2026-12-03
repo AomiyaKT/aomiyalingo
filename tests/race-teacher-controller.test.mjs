@@ -278,6 +278,34 @@ requests
   });
 await missingSnapshot;
 assert.equal(data.players[0].history[0].word, 'science');
+data = {
+  race: { id: 'early-finish', station: 0, stations: 3, status: 'running' },
+  players: [
+    { id: 'p1', done: true },
+    { id: 'p2', done: false },
+  ],
+};
+const countBeforeEndCourse = requests.length;
+q('#race-end-station').onclick();
+assert.equal(requests.length, countBeforeEndCourse);
+assert.match(q('#race-confirm-title').textContent, /コース 1/);
+assert.match(q('#race-confirm-description').textContent, /未完了の生徒は 1人/);
+q('#race-confirm-cancel').onclick();
+assert.equal(requests.length, countBeforeEndCourse);
+q('#race-end-station').onclick();
+data.race = { ...data.race, station: 1 };
+const closingCourse = q('#race-confirm-ok').onclick();
+assert.deepEqual(requests.at(-1).payload, {
+  raceId: 'early-finish',
+  action: 'endStation',
+  confirm: true,
+  station: 0,
+});
+requests
+  .at(-1)
+  .resolve({ race: { id: 'early-finish', station: 0, status: 'intermission' }, players: [] });
+await closingCourse;
+assert.equal(q('#race-confirm').open, false);
 console.log(
   'Race teacher controller: configuration coalescing/stale reads, pinned confirmation targets, write exclusion, error recovery, stale current/history polls and reset passed.',
 );

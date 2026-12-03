@@ -766,6 +766,14 @@ export const englishUI = {
   '出席番号 {{0}} は準備中です。このまま開始しますか？':
     'Still getting ready: {{0}}. Start anyway?',
   このまま開始: 'Start anyway',
+  コースを終了: 'End course',
+  'コース {{0}} を終了しますか？': 'End course {{0}}?',
+  '回答を締め切り、ここまでの成績でこのコースを集計します。':
+    'Stop answers and calculate this course’s results from the scores so far.',
+  '未完了の生徒は {{0}}人です。提出済みの回答と得点を保存して集計します。全員が次のコースに参加できます。':
+    'Still working: {{0}}. Submitted answers and earned points will count. Everyone can join the next course.',
+  '終了するコースを確認してください。': 'Confirm which course to end.',
+  'コースの状態が変わりました。表示を更新してください。': 'The course changed. Please refresh.',
   'レースを終了しますか？': 'End the race?',
   '」の受付と回答を停止します。ここまでの成績を保存します。':
     '": stop joining and answering. Results so far will be saved.',

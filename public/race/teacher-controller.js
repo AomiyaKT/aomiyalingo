@@ -300,7 +300,7 @@ export function createTeacherRaceController({
       e.submitter.disabled = false;
     }
   };
-  async function control(action, raceId = getData()?.race?.id) {
+  async function control(action, raceId = getData()?.race?.id, station) {
     if (lifecycle.busy || !raceId) return;
     lifecycle.busy = true;
     lifecycle.epoch++;
@@ -311,7 +311,8 @@ export function createTeacherRaceController({
       const result = await api('/api/teacher/race/state', {
         raceId,
         action,
-        confirm: action === 'end',
+        confirm: action === 'end' || action === 'endStation',
+        ...(station !== undefined ? { station } : {}),
       });
       drawTeacher(result, { silent: action === 'end' });
       effects.sound('save');
@@ -377,6 +378,21 @@ export function createTeacherRaceController({
     control(getData().race.status === 'paused' ? 'resume' : 'pause').catch(
       (e) => (q('#board-race-status').textContent = e.message),
     );
+  q('#race-end-station').onclick = () => {
+    const data = getData();
+    const race = data?.race;
+    if (lifecycle.busy || !race || (race.station || 0) + 1 >= race.stations) return;
+    const station = race.station || 0;
+    const unfinished = data.players.filter((player) => !player.done).length;
+    confirm(
+      'コース ' + (station + 1) + ' を終了しますか？',
+      '未完了の生徒は ' +
+        unfinished +
+        '人です。提出済みの回答と得点を保存して集計します。全員が次のコースに参加できます。',
+      () => control('endStation', race.id, station),
+      'コースを終了',
+    );
+  };
   q('#race-end').onclick = () => {
     const id = getData().race.id;
     confirm(

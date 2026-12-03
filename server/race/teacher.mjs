@@ -189,10 +189,21 @@ export function createTeacherRaceHandler({
           ? json(await raceBoard(env, await raceRoom(env, r.id), true))
           : json({ error: '状態が変わりました。もう一度お試しください。' }, 409);
       }
+      const courseIndex = r.station || 0;
+      const hasNextCourse = raceStations(r) && courseIndex < 2;
+      if (data.action === 'endStation') {
+        if (data.confirm !== true || !Number.isInteger(data.station))
+          return json({ error: '終了するコースを確認してください。' }, 400);
+        if (!hasNextCourse || data.station !== courseIndex)
+          return json({ error: 'コースの状態が変わりました。表示を更新してください。' }, 409);
+        if (r.status === 'intermission') return json(await raceBoard(env, r, true));
+        if (r.status === 'running' && r.started_at > now())
+          return json({ error: 'スタートの合図を待ってください。' }, 409);
+      }
       if (data.action === 'nextStation') {
-        if (!raceStations(r) || !raceTransition(r.status, 'nextStation') || (r.station || 0) >= 2)
+        if (!hasNextCourse || !raceTransition(r.status, 'nextStation'))
           return json({ error: '次のコースはまだ開始できません。' }, 409);
-        const station = (r.station || 0) + 1,
+        const station = courseIndex + 1,
           players = await raceRacers(env, r.id),
           stamp = now(),
           transition = crypto.randomUUID(),

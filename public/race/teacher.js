@@ -128,6 +128,11 @@ export function createTeacherRaceView({
         r?.status === 'paused'
           ? '回答と時計を止めた位置から再開します。'
           : '全員の回答と時計を一時停止します。';
+      const endCourse = q('#race-end-station');
+      endCourse.hidden = !(
+        r && (r.station || 0) + 1 < r.stations && ['running', 'paused'].includes(r.status)
+      );
+      endCourse.dataset.help = '回答を締め切り、ここまでの成績でこのコースを集計します。';
       q('#race-end').dataset.help = '受付と回答を停止します。ここまでの成績は保存されます。';
       q('#race-reset').dataset.help =
         '現在のレースを中止して、新しいレースの設定に戻ります。成績は履歴に残ります。';

@@ -2,6 +2,10 @@
 
 **English** | [日本語](CHANGELOG.ja.md)
 
+## Release 97 - 2026-12-03
+
+- Teachers can end the current Word Race course early, review results based on saved answers and scores, and start the next course with the same students.
+
 ## Release 96 - 2026-12-03
 
 - Use Release 96 as the version shown in the classroom app and on GitHub.
