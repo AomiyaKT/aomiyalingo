@@ -1,4 +1,5 @@
 import { createClassroomGrading } from './grading.mjs';
+import { needsApproval } from './admission.mjs';
 import { participationRemoved } from './infrastructure.mjs';
 export function createClassroomStudent(runtime) {
   const {
@@ -54,6 +55,7 @@ export function createClassroomStudent(runtime) {
         label = validLabel(data.label);
       if (!label) return json({ error: '出席番号を1〜999で入力してください。' }, 400);
       if (!room?.active) return closed(room);
+      if (room.roster && label !== s.label) return needsApproval();
       if (
         await stmt(
           env,

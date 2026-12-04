@@ -1,3 +1,4 @@
+import { createStudentAdmission } from '../shared/student-admission.js';
 import { createPracticeTransactions } from './transactions.js';
 
 // Browser-independent session owner; the classic entry only supplies its environment.
@@ -26,6 +27,7 @@ export function createClassroomSession({
     entryEpoch = 0,
     joinRequest = null,
     duplicateJoin = null,
+    admissionTarget = null,
     entryRetry = false,
     entryLoading = false;
   const targetClass = new URLSearchParams(search).get('class');
@@ -50,6 +52,42 @@ export function createClassroomSession({
         if (v === null) storage.removeItem(k);
         else storage.setItem(k, JSON.stringify(v));
       } catch {}
+    };
+  const admissionButton = q('#attendance-request');
+  const admissionNotice = q('#attendance-wait');
+  const admission =
+    admissionButton && admissionNotice
+      ? createStudentAdmission({
+          mode: 'practice',
+          request,
+          storage,
+          notice(message, waiting) {
+            admissionNotice.textContent = message;
+            admissionNotice.hidden = false;
+            admissionButton.hidden = waiting || !admissionTarget;
+          },
+          async accept(owner, current) {
+            if (!current() || room?.id !== owner.roomId || !dialog.open) return false;
+            const value = await api(
+              'join',
+              {
+                label: owner.label,
+                classId: owner.roomId,
+                admission: owner.token,
+              },
+              null,
+            );
+            if (!current() || room?.id !== owner.roomId) return false;
+            dialog.close();
+            admissionNotice.hidden = true;
+            remember(value);
+            enterStudent();
+          },
+        })
+      : null;
+  if (admission)
+    admissionButton.onclick = () => {
+      if (admissionTarget) admission.apply(admissionTarget.roomId, admissionTarget.label);
     };
   function showStatus(message, bad = false) {
     status.textContent = message;
@@ -112,6 +150,8 @@ export function createClassroomSession({
   }
   function resetJoin() {
     duplicateJoin = null;
+    admissionTarget = null;
+    if (admissionButton) admissionButton.hidden = true;
     confirming = false;
     q('#join-confirmation').hidden = true;
     q('#attendance-number').readOnly = false;
@@ -138,6 +178,7 @@ export function createClassroomSession({
       );
       if (epoch !== entryEpoch) return;
       room = current.classroom;
+      admission?.resume(room?.id);
       q('#join-class').textContent =
         room?.title ||
         (targetClass
@@ -155,6 +196,8 @@ export function createClassroomSession({
         if (epoch !== entryEpoch) return;
         if (targetClass || value.active || !value.availableClassId) {
           dialog.close();
+          admission?.stop();
+          if (admissionNotice) admissionNotice.hidden = true;
           remember({ ...saved, ...value });
           if (transactions.unsent && !paused) await transactions.flush();
           enterStudent();
@@ -215,6 +258,8 @@ export function createClassroomSession({
       );
       if (joining.epoch !== entryEpoch) return;
       dialog.close();
+      admission?.stop();
+      if (admissionNotice) admissionNotice.hidden = true;
       recovery = null;
       write(recoveryKey, null);
       if (value.reconnected) {
@@ -232,6 +277,12 @@ export function createClassroomSession({
       error.hidden = false;
       q('#recovery-request').hidden = e.code !== 'DUPLICATE';
       duplicateJoin = e.code === 'DUPLICATE' ? { roomId: joining.roomId, label } : null;
+      admissionTarget = ['APPROVAL_REQUIRED', 'JOIN_CLOSED', 'JOIN_LOCKED', 'DUPLICATE'].includes(
+        e.code,
+      )
+        ? { roomId: joining.roomId, label }
+        : null;
+      if (admissionButton) admissionButton.hidden = !admissionTarget || admission?.pending;
     } finally {
       if (joinRequest === joining) {
         joinRequest = null;
@@ -244,6 +295,8 @@ export function createClassroomSession({
     return joinRoom();
   };
   q('#join-back').onclick = () => {
+    admission?.stop();
+    if (admissionNotice) admissionNotice.hidden = true;
     resetJoin();
     q('#attendance-number').focus({ preventScroll: true });
   };

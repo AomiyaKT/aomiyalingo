@@ -15,6 +15,7 @@ export function createTeacherRaceController({
   lifecycle,
   settings,
   effects,
+  selectedRoster = () => '',
   events = window,
 }) {
   const materialPicker = mountCurriculumPicker(q('#race-grade'));
@@ -264,6 +265,7 @@ export function createTeacherRaceController({
         grade: curriculumSelection(q('#race-grade').value).grade,
         unit: curriculumSelection(q('#race-grade').value).unit,
         title: q('#race-title').value,
+        ...(selectedRoster() ? { rosterId: selectedRoster() } : {}),
         endless: true,
         format: raceGradeRoot
           ? curriculumProfile(raceGradeRoot, q('#race-grade').value).race.format || 'adaptive-four'

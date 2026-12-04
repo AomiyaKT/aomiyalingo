@@ -1,3 +1,4 @@
+import { rosterSnapshot } from './admission.mjs';
 import { createClassroomProgress } from './progress.mjs';
 export function createClassroomTeacher(runtime) {
   const {
@@ -115,11 +116,13 @@ export function createClassroomTeacher(runtime) {
         )
       )
         return json({ error: '単語の範囲と、1つ以上の問題の種類を選んでください。' }, 400);
+      const roster = await rosterSnapshot(env, data.rosterId);
+      if (roster === null) return json({ error: '名簿が見つかりません。' }, 404);
       await db(env).batch([
         stmt(env, 'UPDATE classrooms SET active=0,ended=1,accepting=0 WHERE active=1'),
         stmt(
           env,
-          'INSERT INTO classrooms (id,title,active,created,round_size,word_group,modes,vocabulary,grade,unit) VALUES (?,?,1,?,?,?,?,?,?,?)',
+          'INSERT INTO classrooms (id,title,active,created,round_size,word_group,modes,vocabulary,grade,unit,roster) VALUES (?,?,1,?,?,?,?,?,?,?,?)',
           id,
           title,
           now(),
@@ -129,6 +132,7 @@ export function createClassroomTeacher(runtime) {
           JSON.stringify(selected),
           grade,
           unit,
+          roster || null,
         ),
       ]);
       return json(await stmt(env, 'SELECT * FROM classrooms WHERE id=?', id).first());

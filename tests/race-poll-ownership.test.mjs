@@ -6,6 +6,8 @@ import vm from 'node:vm';
 
 const noops = 'new Proxy({}, {get:()=>()=>{}})';
 const mocks = {
+  './shared/teacher-admissions.js': 'export function createTeacherAdmissions(){throw Error("Student boot initialized teacher admissions");}',
+  './shared/student-admission.js': readFileSync('public/shared/student-admission.js', 'utf8'),
   './shared/audio-preparation.js': 'export const createAudioPreparationPanel=()=>{};',
   './shared/resource-preloader.js': `export const createResourcePreloader=()=>${noops};export const taskResourceHints=()=>[];`,
   './shared/poll-scheduler.js':

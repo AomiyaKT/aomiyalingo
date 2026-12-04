@@ -1,6 +1,27 @@
+import { rosterSnapshot } from '../classroom/admission.mjs';
 import { createRaceTrash } from './trash.mjs';
 import { compactRaceRecords } from './record-sync.mjs';
 import { raceTransition } from '../../public/race/lifecycle.js';
+
+function resetPlayerForStation(state, index, joinedElapsed = 0) {
+  return Object.assign(state, {
+    index,
+    joinedElapsed,
+    streak: 0,
+    item: null,
+    boost: 0,
+    double: false,
+    lucky: 0,
+    shield: false,
+    treasure: null,
+    swapTask: null,
+    itemBox: null,
+    hintFor: null,
+    hintStrength: 0,
+    reviewTask: null,
+    usedSegment: -1,
+  });
+}
 
 export function createTeacherRaceHandler({
   words,
@@ -21,6 +42,7 @@ export function createTeacherRaceHandler({
   raceEndless,
   stationSize,
   raceElapsed,
+  racePersonalRemaining,
   raceRemaining,
   raceAlias,
   raceRoom,
@@ -63,6 +85,8 @@ export function createTeacherRaceHandler({
         profile.words.filter((w) => w.enabled && profile.race.wordIds.includes(w.word)).length < 4
       )
         return json({ error: '使用する単語を4語以上選んでください。' }, 400);
+      const roster = await rosterSnapshot(env, data.rosterId);
+      if (roster === null) return json({ error: '名簿が見つかりません。' }, 404);
       const stamp = now();
       await db(env).batch([
         stmt(
@@ -73,12 +97,13 @@ export function createTeacherRaceHandler({
         ),
         stmt(
           env,
-          "INSERT INTO races (id,title,status,tasks,remaining_ms,created) VALUES (?,?,'lobby',?,?,?)",
+          "INSERT INTO races (id,title,status,tasks,remaining_ms,created,roster) VALUES (?,?,'lobby',?,?,?,?)",
           id,
           title,
           JSON.stringify(raceTasks(config)),
           config.race.minutes * 60000,
           stamp,
+          roster || null,
         ),
       ]);
       return json({ raceId: id });
@@ -123,8 +148,10 @@ export function createTeacherRaceHandler({
       const result = await db(env).batch([
         stmt(
           env,
-          'UPDATE racers SET removed_at=?,revision=revision+1 WHERE id=? AND race_id=? AND label=? AND removed_at=0 AND EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND revision=?)',
+          'UPDATE racers SET removed_at=?,removed_station=?,removed_elapsed=?,revision=revision+1 WHERE id=? AND race_id=? AND label=? AND removed_at=0 AND EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND revision=?)',
           stamp,
+          r.station || 0,
+          raceElapsed(r),
           player.id,
           r.id,
           data.label,
@@ -143,6 +170,64 @@ export function createTeacherRaceHandler({
       ]);
       if (!Number(result[0].meta?.changes))
         return json({ error: '状態が変わりました。表示を更新してください。' }, 409);
+      return json(await raceBoard(env, await raceRoom(env, r.id), true));
+    }
+    if (path.endsWith('/restore-player') && req.method === 'POST') {
+      const data = await body(req);
+      if (data.confirm !== true || !Number.isInteger(data.removedAt) || data.removedAt <= 0)
+        return json({ error: '戻す生徒を確認してください。' }, 400);
+      const r = await raceRoom(env, String(data.raceId || ''));
+      if (!r || r.status === 'finished') return json({ error: 'レースは終了しています。' }, 409);
+      const player = await stmt(
+        env,
+        'SELECT * FROM racers WHERE id=? AND race_id=? AND removed_at=?',
+        String(data.playerId || ''),
+        r.id,
+        data.removedAt,
+      ).first();
+      if (!player) return json({ error: '状態が変わりました。表示を更新してください。' }, 409);
+      const state = JSON.parse(player.state);
+      const station = r.station || 0;
+      const elapsed = raceElapsed(r);
+      if (player.removed_station === null ? station > 0 : player.removed_station !== station)
+        resetPlayerForStation(state, raceEndless(r) ? 0 : station * stationSize(r), elapsed);
+      else if (player.removed_elapsed !== null)
+        state.joinedElapsed =
+          (state.joinedElapsed || 0) + Math.max(0, elapsed - player.removed_elapsed);
+      const stamp = now();
+      const timed = ['running', 'paused'].includes(r.status);
+      const remaining = timed
+        ? Math.max(raceRemaining(r), state.ready === false ? 0 : racePersonalRemaining(r, state))
+        : r.remaining_ms;
+      const result = await db(env).batch([
+        stmt(
+          env,
+          'UPDATE racers SET removed_at=0,removed_station=NULL,removed_elapsed=NULL,state=?,last_seen=?,revision=revision+1 WHERE id=? AND removed_at=? AND revision=? AND EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND revision=?) AND NOT EXISTS (SELECT 1 FROM racers other WHERE other.race_id=? AND other.removed_at=0 AND other.label=?) AND (SELECT COUNT(*) FROM racers WHERE race_id=? AND removed_at=0)<60',
+          JSON.stringify(state),
+          stamp,
+          player.id,
+          data.removedAt,
+          player.revision,
+          r.id,
+          r.revision,
+          r.id,
+          player.label,
+          r.id,
+        ),
+        stmt(
+          env,
+          'UPDATE races SET remaining_ms=?,elapsed_ms=?,started_at=?,revision=revision+1 WHERE id=? AND revision=? AND EXISTS (SELECT 1 FROM racers WHERE id=? AND removed_at=0 AND revision=?)',
+          remaining,
+          elapsed,
+          r.status === 'running' ? Math.max(stamp, r.started_at) : null,
+          r.id,
+          r.revision,
+          player.id,
+          player.revision + 1,
+        ),
+      ]);
+      if (!Number(result[0].meta?.changes))
+        return json({ error: '同じ番号の参加者がいるか、レースの状態が変わりました。' }, 409);
       return json(await raceBoard(env, await raceRoom(env, r.id), true));
     }
     const id = url.searchParams.get('race');
@@ -224,24 +309,10 @@ export function createTeacherRaceHandler({
             ),
           ];
         for (const player of players) {
-          const state = JSON.parse(player.state);
-          Object.assign(state, {
-            index: raceEndless(r) ? 0 : station * stationSize(r),
-            joinedElapsed: 0,
-            streak: 0,
-            item: null,
-            boost: 0,
-            double: false,
-            lucky: 0,
-            shield: false,
-            treasure: null,
-            swapTask: null,
-            itemBox: null,
-            hintFor: null,
-            hintStrength: 0,
-            reviewTask: null,
-            usedSegment: -1,
-          });
+          const state = resetPlayerForStation(
+            JSON.parse(player.state),
+            raceEndless(r) ? 0 : station * stationSize(r),
+          );
           changes.push(
             stmt(
               env,

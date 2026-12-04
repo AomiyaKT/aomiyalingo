@@ -1,4 +1,5 @@
 'use strict';
+import { createTeacherAdmissions } from './shared/teacher-admissions.js';
 import { createTeacherRoster } from './practice/teacher-roster.js';
 import { createTeacherAnalysis } from './practice/teacher-analysis.js';
 import { createTeacherPracticePanels } from './practice/teacher-panels.js';
@@ -10,6 +11,13 @@ installContextHelp();
 const tq = (s) => document.querySelector(s),
   modeNames = course.exerciseNames;
 const materialPicker = mountCurriculumPicker(tq('#class-grade'));
+const teacherAdmissions = createTeacherAdmissions({
+  setup: tq('#attendance-setup'),
+  panel: tq('#attendance-panel'),
+  mode: 'practice',
+  request: (...args) => aomiNetwork.request(...args),
+  refreshRoom: () => refresh(),
+});
 const readClassVocabulary = createClassVocabularyReader({ fallback: builtinVocabulary });
 const interfaceText = (selector, text) =>
   setTeacherText(tq(selector), text, document.documentElement?.lang || 'ja');
@@ -31,6 +39,7 @@ function currentClass() {
 function syncPracticeFlow() {
   const room = currentClass();
   const state = practiceFlow(room, preparingClass);
+  teacherAdmissions.show(state.phase === 'setup' ? null : room);
   preparingClass = state.phase === 'setup';
   document.body.dataset.teacherPracticeState = state.phase;
   interfaceText('#practice-title', state.title);
@@ -246,6 +255,7 @@ tq('#new-class-form').onsubmit = async (event) => {
       unit: curriculumSelection(tq('#class-grade').value).unit,
       title: tq('#class-title').value,
       format: practiceFormat,
+      rosterId: teacherAdmissions.selected(),
       roundSize: Number(tq('#round-size').value),
       wordGroup: tq('#word-group').value,
       modes: [...document.querySelectorAll('[name=lesson-mode]:checked')].map(

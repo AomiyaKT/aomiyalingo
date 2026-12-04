@@ -27,10 +27,10 @@ Aomiyalingo is a Duolingo-style English learning web app tailored to **Blue Sky*
 
 Teachers and students can use any internet-connected device with a compatible web browser—including computers, tablets and smartphones. Students simply scan a QR code or open a link to join.
 
-**Current version: Release 97 · 3 December 2026**
+**Current version: Release 98 · 4 December 2026**
 [Open the app](https://aomiyalingo.minamiyakk.chatgpt.site/) · [Changelog](CHANGELOG.md) · [Blue Sky classroom media](docs/content/blue-sky-media.md)
 
-**Source release:** this repository contains Release 97. The hosted website is deployed separately; a GitHub upload does not update the running classroom server.
+**Source release:** this repository contains Release 98. The hosted website is deployed separately; a GitHub upload does not update the running classroom server.
 
 [For teachers and ALTs](#for-teachers) · [For developers and future maintainers](#for-developers)
 
@@ -72,6 +72,8 @@ If audio does not start immediately, tap a play button or interact with the page
 ### Make it work for your class
 
 You can change vocabulary, example sentences, question settings and game rules from the selected mode. You can also manage participation, reset a race for a fresh setup, review answers and export results as CSV. Deleted records have recovery controls; permanent deletion is a separate action.
+
+Save an attendance-number roster in the setup panel and select it when creating a practice class or race. Students who need individual approval can ask from the student entry page. The teacher can approve under **Join requests and device changes**, including while general joining is closed. Word Race also supports approving an arrival for the next course and restoring a removed racer.
 
 The gear menu includes language, sound, display and help settings. Its update check can tell you when a newer version is available. A source update on GitHub may still need to be published by the person maintaining the server.
 

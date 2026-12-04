@@ -7,6 +7,7 @@ import { createEditorRoute } from '../editor-server.mjs';
 import * as infrastructure from './classroom/infrastructure.mjs';
 import { createClassroomLessons } from './classroom/lessons.mjs';
 import { createClassroomAuth } from './classroom/auth.mjs';
+import { createAdmissionRoute } from './classroom/admission.mjs';
 import { createClassroomRoute } from './classroom/routes.mjs';
 import { createRaceRoute } from '../race-server.mjs';
 import { createTeacherUpdateRoute } from './updates.mjs';
@@ -47,6 +48,7 @@ export function createApplication({
     json,
     authRoute: auth.authRoute,
     classroomRoute: createClassroomRoute(runtime),
+    admissionRoute: createAdmissionRoute(runtime),
     editorRoute: createEditorRoute(runtime),
     raceRoute: createRaceRoute(runtime),
     updatesRoute: createTeacherUpdateRoute(runtime),

@@ -1,3 +1,12 @@
+import {
+  admissionPass,
+  grantGuard,
+  invalidApproval,
+  needsApproval,
+  onRoster,
+  rosterMismatch,
+  writeAdmission,
+} from '../classroom/admission.mjs';
 import { admissionLocked, participationRemoved } from '../classroom/infrastructure.mjs';
 
 export function createStudentRaceHandler({
@@ -48,27 +57,36 @@ export function createStudentRaceHandler({
     if (!label) return json({ error: '出席番号を1〜999で入力してください。' }, 400);
     const r = await raceRoom(env, String(data.raceId || ''));
     if (!r) return json({ error: '参加受付は終了しました。次のレースを待ってください。' }, 409);
-    if (r.join_locked) return admissionLocked(json);
+    if (!onRoster(r, label)) return rosterMismatch();
     const existing = await stmt(
       env,
       'SELECT * FROM racers WHERE race_id=? AND label=? AND removed_at=0',
       r.id,
       label,
     ).first();
-    if (existing && data.takeover === true) {
-      const value = token();
-      const updated = await stmt(
-        env,
-        'UPDATE racers SET token_hash=?,revision=revision+1,last_seen=? WHERE id=? AND token_hash=? AND revision=? AND removed_at=0 AND EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND join_locked=0)',
-        await hash(value),
-        now(),
-        existing.id,
-        existing.token_hash,
-        existing.revision,
-        r.id,
-      ).run();
-      if (!Number(updated.meta?.changes))
-        return json({ error: '参加情報が変わりました。もう一度再接続してください。' }, 409);
+    const pass = await admissionPass(env, data.admission, 'race', r, label, existing);
+    if (data.admission && !pass) return invalidApproval();
+    if (!pass && r.join_locked) return admissionLocked(json);
+    if (!pass && r.roster && existing) return needsApproval();
+    if (existing && (pass || data.takeover === true)) {
+      const value = pass ? data.admission : token();
+      if (pass?.status !== 'used') {
+        const write = stmt(
+          env,
+          'UPDATE racers SET token_hash=?,revision=revision+1,last_seen=? WHERE id=? AND token_hash=? AND revision=? AND removed_at=0 AND EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND ' +
+            (pass ? "status IN ('lobby','running','paused','intermission')) AND " + grantGuard : 'join_locked=0)'),
+          pass ? pass.proof : await hash(value),
+          now(),
+          existing.id,
+          existing.token_hash,
+          existing.revision,
+          r.id,
+          ...(pass ? [pass.id] : []),
+        );
+        const updated = await writeAdmission(env, pass, write);
+        if (!Number(updated.meta?.changes))
+          return json({ error: '参加情報が変わりました。もう一度再接続してください。' }, 409);
+      }
       const saved = await stmt(env, 'SELECT * FROM racers WHERE id=?', existing.id).first();
       if (saved.removed_at) return participationRemoved(json);
       return json({
@@ -86,12 +104,15 @@ export function createStudentRaceHandler({
         },
         409,
       );
-    if (!raceAccepting(r))
-      return json({ error: '参加受付は終了しました。次のレースを待ってください。' }, 409);
+    if (!pass && !raceAccepting(r))
+      return json(
+        { code: 'JOIN_CLOSED', error: '参加受付は終了しました。次のレースを待ってください。' },
+        409,
+      );
     if (data.takeover === true)
       return json({ error: 'この番号はまだ参加していません。番号を確認してください。' }, 404);
     const id = crypto.randomUUID(),
-      value = token(),
+      value = pass ? data.admission : token(),
       state = {
         prepared: false,
         ready: r.status === 'lobby' && data.waitForReady !== true,
@@ -128,20 +149,25 @@ export function createStudentRaceHandler({
       state.taskOrder = order;
     }
     try {
-      const inserted = await stmt(
+      const write = stmt(
         env,
-        "INSERT INTO racers (id,race_id,label,number,token_hash,state,last_seen) SELECT ?,?,?,(SELECT COALESCE(MAX(number),0)+1 FROM racers WHERE race_id=?),?,?,? WHERE EXISTS (SELECT 1 FROM races WHERE id=? AND deleted_at=0 AND join_closed=0 AND (status='lobby' OR (?=1 AND status IN ('running','paused')))) AND (SELECT COUNT(*) FROM racers WHERE race_id=? AND removed_at=0)<60",
+        "INSERT INTO racers (id,race_id,label,number,token_hash,state,last_seen) SELECT ?,?,?,(SELECT COALESCE(MAX(number),0)+1 FROM racers WHERE race_id=?),?,?,? WHERE EXISTS (SELECT 1 FROM races WHERE id=? AND station=? AND deleted_at=0 AND (join_closed=0 OR ?=1) AND (status='lobby' OR (?=1 AND status IN ('running','paused')))) AND (SELECT COUNT(*) FROM racers WHERE race_id=? AND removed_at=0)<60" +
+          (pass ? ' AND ' + grantGuard : ''),
         id,
         r.id,
         label,
         r.id,
-        await hash(value),
+        pass ? pass.proof : await hash(value),
         JSON.stringify(state),
         now(),
         r.id,
+        r.station || 0,
+        pass ? 1 : 0,
         raceAccuracy(r) ? 1 : 0,
         r.id,
-      ).run();
+        ...(pass ? [pass.id] : []),
+      );
+      const inserted = await writeAdmission(env, pass, write);
       if (!Number(inserted.meta?.changes))
         return json({ error: '参加受付が終了したか、定員60人に達しました。' }, 409);
     } catch (e) {

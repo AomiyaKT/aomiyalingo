@@ -7,6 +7,7 @@ export function createWorker({
   raceRoute,
   classroomRoute,
   updatesRoute = () => null,
+  admissionRoute = () => null,
   json,
 }) {
   const assetResponse = createAssetResponder(assets);
@@ -23,6 +24,8 @@ export function createWorker({
       return json({ error: 'アクセスできません。' }, 403);
     const authResponse = await authRoute(req, env, url);
     if (authResponse) return authResponse;
+    const admissionResponse = await admissionRoute(req, env, url);
+    if (admissionResponse) return admissionResponse;
     if (p === '/api/teacher/updates' || p === '/api/teacher/updates/ready')
       return updatesRoute(req, env, url);
     if (p.startsWith('/api/teacher/config') || p.startsWith('/api/audio/'))

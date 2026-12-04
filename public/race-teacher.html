@@ -194,6 +194,19 @@
         </div>
         <details id="new-race-panel" class="race-config">
           <summary>新しいレースを準備</summary>
+          <div id="attendance-setup" class="attendance-setup">
+            <label for="attendance-roster">クラス名簿</label>
+            <select id="attendance-roster"><option value="">名簿を使わない</option></select>
+            <details>
+              <summary>名簿を作成・編集</summary>
+              <label for="attendance-roster-name">名簿名</label>
+              <input id="attendance-roster-name" type="text" maxlength="60" />
+              <label for="attendance-roster-numbers">出席番号（カンマまたは改行で区切る）</label>
+              <textarea id="attendance-roster-numbers" rows="3"></textarea>
+              <button type="button" class="home-button">名簿を保存</button>
+              <p role="status"></p>
+            </details>
+          </div>
           <form id="create-race">
             <div class="race-setup-fields">
               <div class="grade-field">
@@ -237,6 +250,11 @@
               </button>
             </div>
           </form>
+        </details>
+        <details id="attendance-panel" class="attendance-panel" hidden>
+          <summary>参加申請・端末変更</summary>
+          <p role="status"></p>
+          <div data-admission-list></div>
         </details>
         <details id="race-archives" class="race-records" hidden>
           <summary>過去のレース</summary>

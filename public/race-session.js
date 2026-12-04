@@ -67,7 +67,7 @@ window.raceSessionCache = (() => {
           throw Object.assign(Error('参加情報を確認してください。'), { status: 401 });
         return { session: saved, result };
       } catch (e) {
-        if (e.status !== 401 && e.status !== 404) throw e;
+        if (e.code === 'PARTICIPATION_REMOVED' || (e.status !== 401 && e.status !== 404)) throw e;
         remove(saved);
       }
     }

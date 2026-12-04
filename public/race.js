@@ -1,3 +1,5 @@
+import { createTeacherAdmissions } from './shared/teacher-admissions.js';
+import { createStudentAdmission } from './shared/student-admission.js';
 import { createRaceShowtime } from './race/showtime.js';
 import { installStudentViewport } from './shared/student-viewport.js';
 import { installContextHelp } from './shared/context-help.js';
@@ -27,6 +29,9 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
     '/api/race/current' + (targetRace ? '?race=' + encodeURIComponent(targetRace) : '');
   const lifecycle = { busy: false, epoch: 0 };
   let teacherController = null;
+  let teacherAdmissions = null;
+  let studentAdmission = null;
+  let admissionTarget = null;
   let data = null,
     received = Date.now(),
     session = null,
@@ -156,7 +161,7 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
     q('#race-reconnect').disabled = busy;
     q('#join-race').disabled = busy || !data?.race;
     q('#join-race').textContent = saved ? 'レースに戻る' : '参加する';
-    if (saved)
+    if (saved && data?.race?.id !== removedRaceId)
       q('#entry-message').textContent = 'このiPadの参加記録が残っています。続きから戻れます。';
   }
   function seconds() {
@@ -191,6 +196,7 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
           data = result;
           received = Date.now();
           showtime.update(silent ? null : result);
+          teacherAdmissions?.show(teacherController?.preparing ? null : result.race);
         },
         logged,
         isTeacher,
@@ -1014,6 +1020,7 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
                       : '途中参加できます。自分のペースで挑戦しよう！')
                   : '先生が参加受付を始めるまで、お待ちください。';
         }
+        studentAdmission?.resume(result.race?.id);
         syncJoinEntry();
       }
     } catch (e) {
@@ -1034,7 +1041,7 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
               ? { raceId: revoked.raceId, label: String(revoked.label) }
               : null;
           q('#race-reconnect').hidden = !reconnectTarget;
-          if (session) raceSessionCache.remove(session);
+          if (session && e.code !== 'PARTICIPATION_REMOVED') raceSessionCache.remove(session);
           session = null;
           currentTask = null;
           pending = null;
@@ -1140,6 +1147,11 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
     return studentController?.submit();
   }
   function acceptJoined(joined) {
+    studentAdmission?.stop();
+    admissionTarget = null;
+    removedRaceId = null;
+    if (q('#attendance-request')) q('#attendance-request').hidden = true;
+    if (q('#attendance-wait')) q('#attendance-wait').hidden = true;
     studentLifecycle.leave();
     studentController.invalidate();
     session = joined.session;
@@ -1154,6 +1166,17 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
     interactionEffects.sound('welcome');
   }
   if (isTeacher) {
+    teacherAdmissions = createTeacherAdmissions({
+      setup: q('#attendance-setup'),
+      panel: q('#attendance-panel'),
+      mode: 'race',
+      request: (...args) => aomiNetwork.request(...args),
+      onRestore: (result) => {
+        lifecycle.epoch++;
+        drawTeacher(result);
+      },
+      refreshRoom: poll,
+    });
     teacherController = createTeacherRaceController({
       q,
       api,
@@ -1168,8 +1191,35 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
       lifecycle,
       settings: appSettings,
       effects: interactionEffects,
+      selectedRoster: teacherAdmissions.selected,
     });
   } else {
+    if (q('#attendance-request')) {
+      studentAdmission = createStudentAdmission({
+        mode: 'race',
+        request: (...args) => aomiNetwork.request(...args),
+        storage: localStorage,
+        notice(message, waiting) {
+          q('#attendance-wait').textContent = message;
+          q('#attendance-wait').hidden = false;
+          q('#attendance-request').hidden = waiting || !admissionTarget;
+        },
+        async accept(owner, current) {
+          if (!current() || session || data?.race?.id !== owner.roomId) return false;
+          const result = await api('/api/race/join', {
+            raceId: owner.roomId, label: owner.label, admission: owner.token, waitForReady: true,
+          });
+          if (!current() || session || data?.race?.id !== owner.roomId) return false;
+          lifecycle.epoch++;
+          const saved = { token: result.token, raceId: owner.roomId, label: owner.label };
+          raceSessionCache.save(saved, { replace: true });
+          acceptJoined({ session: saved, result });
+        },
+      });
+      q('#attendance-request').onclick = () => {
+        if (admissionTarget) studentAdmission.apply(admissionTarget.roomId, admissionTarget.label);
+      };
+    }
     q('#avatar-previous').onclick = () => {
       if (avatarPage > 0) {
         avatarPage--;
@@ -1194,6 +1244,10 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
     raceSessionCache.save({ ...session, pending });
     q('#race-number').addEventListener('input', () => {
       reconnectTarget = null;
+      admissionTarget = null;
+      studentAdmission?.stop();
+      if (q('#attendance-request')) q('#attendance-request').hidden = true;
+      if (q('#attendance-wait')) q('#attendance-wait').hidden = true;
       syncJoinEntry();
     });
     if (targetRace) {
@@ -1255,6 +1309,10 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
       } catch (err) {
         reconnectTarget = err.code === 'DUPLICATE' ? { raceId: joiningRaceId, label } : null;
         q('#race-reconnect').hidden = !reconnectTarget;
+        if (err.code === 'PARTICIPATION_REMOVED') removedRaceId = joiningRaceId;
+        admissionTarget = ['APPROVAL_REQUIRED', 'JOIN_CLOSED', 'JOIN_LOCKED', 'DUPLICATE'].includes(err.code)
+          ? { roomId: joiningRaceId, label } : null;
+        if (q('#attendance-request')) q('#attendance-request').hidden = !admissionTarget || studentAdmission?.pending;
         q('#entry-message').textContent = err.message;
       } finally {
         busy = false;

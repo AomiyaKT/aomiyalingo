@@ -50,7 +50,7 @@ export function createRaceTrash({ stmt, db, json, body, hash }) {
         );
     }
     if (!rows.length) return json({ ok: true, removed: 0 });
-    // Both deletes use the same all-or-nothing revision guard inside one batch.
+    // Each delete uses the same all-or-nothing revision guard inside one batch.
     // Restored/re-deleted records fail the guard; newly trashed races are excluded.
     const targets = JSON.stringify(snapshot(rows));
     const selection = `WITH matched AS (
@@ -61,6 +61,13 @@ export function createRaceTrash({ stmt, db, json, body, hash }) {
         AND r.deleted_at=json_extract(t.value,'$[3]')
     ), confirmed AS (SELECT id FROM matched WHERE (SELECT COUNT(*) FROM matched)=?) `;
     const results = await db(env).batch([
+      stmt(
+        env,
+        selection +
+          "DELETE FROM admission_requests WHERE mode='race' AND room_id IN (SELECT id FROM confirmed)",
+        targets,
+        rows.length,
+      ),
       stmt(
         env,
         selection + 'DELETE FROM racers WHERE race_id IN (SELECT id FROM confirmed)',
@@ -74,7 +81,7 @@ export function createRaceTrash({ stmt, db, json, body, hash }) {
         rows.length,
       ),
     ]);
-    if (Number(results[1].meta?.changes) !== rows.length)
+    if (Number(results.at(-1).meta?.changes) !== rows.length)
       return json({ error: '回収箱の内容が変わりました。表示を更新してください。' }, 409);
     return json({ ok: true, removed: rows.length });
   }

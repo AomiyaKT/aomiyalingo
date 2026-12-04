@@ -2,6 +2,11 @@
 
 **English** | [日本語](CHANGELOG.ja.md)
 
+## Release 98 - 2026-12-04
+
+- Save reusable class rosters and approve individual join requests while admission is closed. In Word Race, teachers can schedule late arrivals for the next course.
+- Approve device changes and restore removed racers. An ongoing course resumes with the saved score and remaining time.
+
 ## Release 97 - 2026-12-03
 
 - Teachers can end the current Word Race course early, review results based on saved answers and scores, and start the next course with the same students.

@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const mocks = {
+  './shared/teacher-admissions.js': 'export function createTeacherAdmissions(){throw Error("Student boot initialized teacher admissions");}',
+  './shared/student-admission.js': readFileSync('public/shared/student-admission.js', 'utf8'),
   './shared/audio-preparation.js': 'export const createAudioPreparationPanel=()=>{};',
   './shared/resource-preloader.js':
     'export const createResourcePreloader=()=>({warm(){},reset(){}});export const taskResourceHints=()=>[];',

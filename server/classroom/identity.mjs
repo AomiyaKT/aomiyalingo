@@ -1,3 +1,12 @@
+import {
+  admissionPass,
+  grantGuard,
+  invalidApproval,
+  needsApproval,
+  onRoster,
+  rosterMismatch,
+  writeAdmission,
+} from './admission.mjs';
 import { admissionLocked } from './infrastructure.mjs';
 
 export function createClassroomIdentity({
@@ -131,27 +140,37 @@ export function createClassroomIdentity({
             'SELECT * FROM classrooms WHERE active=1 AND accepting=1 AND ended=0 ORDER BY created DESC LIMIT 1',
           ).first();
       if (!room) return json({ error: '先生がクラスを開始するまで、お待ちください。' }, 409);
-      if (room.join_locked) return admissionLocked(json);
+      if (!onRoster(room, normalized)) return rosterMismatch();
       const existing = await stmt(
         env,
         'SELECT * FROM students WHERE class_id=? AND label=? AND deleted_at=0',
         room.id,
         normalized,
       ).first();
-      if (existing && data.takeover === true) {
-        const value = token();
-        const updated = await stmt(
-          env,
-          'UPDATE students SET token_hash=?,revision=revision+1,last_seen=? WHERE id=? AND token_hash=? AND revision=? AND deleted_at=0 AND EXISTS (SELECT 1 FROM classrooms WHERE id=? AND deleted_at=0 AND join_locked=0)',
-          await hash(value),
-          now(),
-          existing.id,
-          existing.token_hash,
-          existing.revision,
-          room.id,
-        ).run();
-        if (!Number(updated.meta?.changes))
-          return json({ error: '参加情報が変わりました。もう一度再接続してください。' }, 409);
+      const pass = await admissionPass(env, data.admission, 'practice', room, normalized, existing);
+      if (data.admission && !pass) return invalidApproval();
+      if (!pass && room.join_locked) return admissionLocked(json);
+      if (!pass && room.roster && existing) return needsApproval();
+      if (existing && (pass || data.takeover === true)) {
+        const value = pass ? data.admission : token();
+        if (pass?.status !== 'used') {
+          const write = stmt(
+            env,
+            'UPDATE students SET token_hash=?,revision=revision+1,last_seen=? WHERE id=? AND label=? AND token_hash=? AND revision=? AND deleted_at=0 AND EXISTS (SELECT 1 FROM classrooms WHERE id=? AND deleted_at=0 AND ' +
+              (pass ? 'active=1 AND ended=0) AND ' + grantGuard : 'join_locked=0)'),
+            pass ? pass.proof : await hash(value),
+            now(),
+            existing.id,
+            normalized,
+            existing.token_hash,
+            existing.revision,
+            room.id,
+            ...(pass ? [pass.id] : []),
+          );
+          const updated = await writeAdmission(env, pass, write);
+          if (!Number(updated.meta?.changes))
+            return json({ error: '参加情報が変わりました。もう一度再接続してください。' }, 409);
+        }
         // Read after rotating: an answer accepted immediately before takeover stays saved.
         const saved = await stmt(
           env,
@@ -180,26 +199,36 @@ export function createClassroomIdentity({
           },
           409,
         );
-      if (!room.active || !room.accepting || room.ended)
-        return json({ error: '新しい参加は締め切っています。参加済みの番号で戻れます。' }, 409);
+      if (!room.active || (!pass && !room.accepting) || room.ended)
+        return json(
+          {
+            code: 'JOIN_CLOSED',
+            error: '新しい参加は締め切っています。参加済みの番号で戻れます。',
+          },
+          409,
+        );
       if (data.takeover === true)
         return json({ error: 'この番号はまだ参加していません。番号を確認してください。' }, 404);
       const id = crypto.randomUUID(),
-        value = token(),
+        value = pass ? data.admission : token(),
         lesson = newLesson(null, room);
       try {
-        const inserted = await stmt(
+        const write = stmt(
           env,
-          'INSERT INTO students (id,class_id,label,token_hash,lesson,revision,last_seen,created) SELECT ?,?,?,?,?,0,?,? WHERE EXISTS (SELECT 1 FROM classrooms WHERE id=? AND active=1 AND accepting=1 AND ended=0)',
+          'INSERT INTO students (id,class_id,label,token_hash,lesson,revision,last_seen,created) SELECT ?,?,?,?,?,0,?,? WHERE EXISTS (SELECT 1 FROM classrooms WHERE id=? AND active=1 AND ended=0 AND deleted_at=0 AND (accepting=1 OR ?=1))' +
+            (pass ? ' AND ' + grantGuard : ''),
           id,
           room.id,
           normalized,
-          await hash(value),
+          pass ? pass.proof : await hash(value),
           JSON.stringify(lesson),
           now(),
           now(),
           room.id,
-        ).run();
+          pass ? 1 : 0,
+          ...(pass ? [pass.id] : []),
+        );
+        const inserted = await writeAdmission(env, pass, write);
         if (Number(inserted.meta?.changes) === 0)
           return json({ error: '先生がクラスを閉じました。再開までお待ちください。' }, 409);
       } catch (error) {
