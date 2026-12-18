@@ -26,9 +26,42 @@ assert.equal(updateDecision('76', result('76', '76')), 'current');
 assert.equal(updateDecision('76', result('76', '75')), 'preview');
 assert.equal(updateDecision('76', result('75', '75')), 'server-older');
 assert.equal(updateDecision('76', result('76', null)), 'unavailable');
+assert.equal(updateDecision('98', result('99', null)), 'reload');
+assert.equal(updateDecision('98', result('98', '99')), 'awaiting-deployment');
 assert.equal(updateDecision('bad', result('76', '76')), 'unavailable');
 for (const key of ['pending', 'failed', 'dirty', 'saving'])
   assert.equal(hasUnsavedWork({ [key]: 1 }), true);
+
+let lookups = 0;
+const serverOnly = (version, source) =>
+  createUpdateController({
+    clientVersion: '98',
+    request: async () => ({ serverVersion: version, available: false, latest: null, active: true }),
+    publicFetch: async (url, options) => {
+      lookups++;
+      assert.equal(
+        url,
+        'https://raw.githubusercontent.com/AomiyaKT/aomiyalingo/main/public/shared/release.js',
+      );
+      assert.equal(options.credentials, 'omit');
+      assert.equal(options.referrerPolicy, 'no-referrer');
+      assert.equal(options.redirect, 'error');
+      assert.equal(options.headers, undefined);
+      return new Response(source);
+    },
+  });
+const waiting = serverOnly('98', "export const APP_VERSION = '99';");
+await waiting.check();
+assert.equal(waiting.snapshot().decision, 'awaiting-deployment');
+assert.equal(waiting.snapshot().result.active, true);
+const blocked = serverOnly('98', 'invalid');
+await blocked.check();
+assert.equal(blocked.snapshot().decision, 'unavailable');
+const deployed = serverOnly('99', '');
+await deployed.check();
+assert.equal(deployed.snapshot().decision, 'reload');
+assert.equal(await deployed.apply(), false);
+assert.equal(lookups, 2);
 
 const deferred = () => {
   let resolve, reject;
@@ -129,6 +162,8 @@ assert.equal(await offline.check(), false);
 assert.equal(offline.snapshot().decision, 'unchecked');
 assert.ok(offline.snapshot().error);
 for (const text of [
+  '授業サイト',
+  'この画面、授業サイト、GitHubは同じバージョンです。',
   '更新を確認',
   '最新版に更新',
   'GitHubに新しい版があります。サーバーへの公開を待っています。',

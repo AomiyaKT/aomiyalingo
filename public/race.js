@@ -1167,7 +1167,6 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
   }
   if (isTeacher) {
     teacherAdmissions = createTeacherAdmissions({
-      setup: q('#attendance-setup'),
       panel: q('#attendance-panel'),
       mode: 'race',
       request: (...args) => aomiNetwork.request(...args),
@@ -1191,7 +1190,6 @@ import { createAudioPreparationPanel } from './shared/audio-preparation.js';
       lifecycle,
       settings: appSettings,
       effects: interactionEffects,
-      selectedRoster: teacherAdmissions.selected,
     });
   } else {
     if (q('#attendance-request')) {

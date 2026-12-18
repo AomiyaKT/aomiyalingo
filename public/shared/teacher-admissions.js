@@ -1,96 +1,15 @@
-import { selectSavedRoster, lastLesson } from './lesson-setup.js';
 import { translateUI } from './i18n.js';
 
-export function createTeacherAdmissions({ setup, panel, mode, request, onRestore, refreshRoom }) {
-  const editor = setup?.querySelector('details');
-  if (!editor || !panel?.querySelector('[data-admission-list]'))
-    return { selected: () => '', show() {} };
-  const select = setup.querySelector('select');
-  const name = setup.querySelector('input');
-  const numbers = setup.querySelector('textarea');
-  const save = setup.querySelector('button');
-  const setupStatus = setup.querySelector('[role=status]');
-  const list = panel.querySelector('[data-admission-list]');
+export function createTeacherAdmissions({ panel, mode, request, onRestore, refreshRoom }) {
+  const list = panel?.querySelector('[data-admission-list]');
+  if (!list) return { show() {} };
   const status = panel.querySelector('[role=status]');
   const summary = panel.querySelector('summary');
-  let previous = lastLesson(mode)?.rosterId;
-  if (previous) select.setCustomValidity('名簿を読み込んでいます');
-  let rosters = [];
   let room = null;
   let loading = false;
   let writing = false;
   let labelSignature = '';
   let lastLoad = 0;
-  let loaded = false;
-  let pending;
-
-  function selectRosters(selected) {
-    const options = [new Option('名簿を使わない', '')];
-    for (const roster of rosters) {
-      const option = new Option(roster.name + ' · ' + roster.labels.length + '人', roster.id);
-      option.translate = false;
-      options.push(option);
-    }
-    select.replaceChildren(...options);
-    if (rosters.some((roster) => roster.id === selected)) select.value = selected;
-  }
-  function editSelection() {
-    const roster = rosters.find((item) => item.id === select.value);
-    name.value = roster?.name || '';
-    numbers.value = roster?.labels.join(', ') || '';
-    save.textContent = roster ? 'この名簿を更新' : '名簿を保存';
-  }
-  async function loadRosters() {
-    if (loaded) return;
-    if (pending) {
-      await pending.catch(() => {});
-      return;
-    }
-    pending = request('/api/teacher/rosters');
-    try {
-      rosters = (await pending).rosters;
-      selectRosters(select.value);
-      if (previous) {
-        select.setCustomValidity('');
-        selectSavedRoster(select, previous);
-        previous = null;
-        editSelection();
-      }
-      loaded = true;
-      setupStatus.textContent = '';
-    } catch (error) {
-      setupStatus.textContent = error.message;
-    } finally {
-      pending = null;
-    }
-  }
-  editor.addEventListener('toggle', loadRosters);
-  select.addEventListener('focus', loadRosters);
-  select.addEventListener('change', editSelection);
-  save.onclick = async () => {
-    if (save.disabled) return;
-    save.disabled = true;
-    try {
-      await loadRosters();
-      const roster = await request('/api/teacher/rosters', {
-        id: select.value || undefined,
-        name: name.value,
-        labels: numbers.value
-          .trim()
-          .split(/[\s,、，]+/)
-          .filter(Boolean),
-      });
-      rosters = [...rosters.filter((item) => item.id !== roster.id), roster];
-      selectRosters(roster.id);
-      select.setCustomValidity('');
-      editSelection();
-      setupStatus.textContent = '名簿を保存しました。';
-    } catch (error) {
-      setupStatus.textContent = error.message;
-    } finally {
-      save.disabled = false;
-    }
-  };
 
   function button(text, action) {
     const el = document.createElement('button');
@@ -236,7 +155,6 @@ export function createTeacherAdmissions({ setup, panel, mode, request, onRestore
     }
   }
   return {
-    selected: () => select.value,
     show(nextRoom) {
       const next =
         nextRoom && (mode === 'race' ? nextRoom.status !== 'finished' : !!nextRoom.active)
@@ -251,7 +169,6 @@ export function createTeacherAdmissions({ setup, panel, mode, request, onRestore
       }
       room = next;
       panel.hidden = !room;
-      if (!loaded) loadRosters();
       if (room && !document.hidden) refresh();
     },
   };

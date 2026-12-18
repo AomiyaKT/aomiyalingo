@@ -1,32 +1,8 @@
+import { boundedText, readRepositoryVersion } from '../public/shared/release-source.js';
 import { APP_VERSION } from '../public/shared/release.js';
 import { UPDATE_REPOSITORY, releaseVersion } from '../public/shared/update-policy.js';
 
 const LATEST_RELEASE = 'https://api.github.com/repos/AomiyaKT/aomiyalingo/releases/latest';
-const LEGACY_VERSION =
-  'https://raw.githubusercontent.com/AomiyaKT/aomiyalingo/main/public/shared/release.js';
-
-async function boundedText(response, limit) {
-  if (Number(response.headers.get('content-length')) > limit) throw Error('UPDATE_TOO_LARGE');
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let text = '',
-    size = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) return text + decoder.decode();
-      size += value.byteLength;
-      if (size > limit) {
-        await reader.cancel();
-        throw Error('UPDATE_TOO_LARGE');
-      }
-      text += decoder.decode(value, { stream: true });
-    }
-  } finally {
-    reader.releaseLock();
-  }
-}
-
 export function createReleaseReader({
   fetch = (...args) => globalThis.fetch(...args),
   now = Date.now,
@@ -47,29 +23,21 @@ export function createReleaseReader({
           accept: 'application/vnd.github+json',
         },
       };
-      const response = await fetch(LATEST_RELEASE, options);
+      // GitHub API limits and the raw file service are independent. Both
+      // requests share one deadline and never receive classroom cookies.
+      let response;
+      try {
+        response = await fetch(LATEST_RELEASE, options);
+      } catch (error) {
+        if (controller.signal.aborted) throw error;
+      }
       let latest;
-      if (response.status === 404) {
-        await response.body?.cancel();
-        // Older releases predate GitHub Releases. Read the version literal, never execute source.
-        const legacy = await fetch(LEGACY_VERSION, {
+      if (!response || [403, 404, 429].includes(response.status) || response.status >= 500) {
+        await response?.body?.cancel();
+        latest = await readRepositoryVersion(fetch, {
           ...options,
           headers: { 'user-agent': 'Aomiyalingo-update-checker', accept: 'text/plain' },
         });
-        if (!legacy.ok) throw Error('UPDATE_UNAVAILABLE');
-        const source = await boundedText(legacy, 8192);
-        const version = releaseVersion(
-          source.match(/^export const APP_VERSION = ['"]([^'"\r\n]+)['"];?\s*$/m)?.[1],
-        );
-        if (!version) throw Error('UPDATE_INVALID');
-        latest = {
-          version,
-          title: 'Release ' + version,
-          notes: '',
-          url: UPDATE_REPOSITORY,
-          source: 'repository',
-          publishedAt: null,
-        };
       } else {
         if (!response.ok) {
           await response.body?.cancel();

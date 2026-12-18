@@ -4,6 +4,7 @@
 
 ## Release 99 - 2026-12-18
 
+- Students join with a QR code and attendance number without roster setup. The update panel shows the browser, classroom server and GitHub versions separately.
 - Nebuta Night brings new artwork to Vocabulary Practice and Word Race. Choose **Use previous setup** to review the last lesson before opening a new room. Choose **Project on screen** to show the join QR code and class progress.
 - Teacher screens play SHW festival music at a lower volume during spoken prompts. Updated the Japanese and English teacher guides and the starter ZIP.
 

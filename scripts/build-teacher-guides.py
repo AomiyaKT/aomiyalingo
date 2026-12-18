@@ -190,17 +190,17 @@ PAGES[1:1] = [
         ('Prepare and project a lesson', 'Review your setup before sharing the classroom screen.'),
         [
             ('前の授業と同じ設定を使う', '同じブラウザーで先生のホームを開き、「前回の設定を使う」を押します。初めてのときは単語練習か単語レースを選びます。', 'Reuse a lesson setup', 'Open Teacher Home in the same browser and choose Use previous setup. On your first visit, choose Vocabulary Practice or Word Race.'),
-            ('教材と名簿を確認する', '学年・単元・範囲・ルールを確認します。前回の名簿が見つからないときは選び直してください。確認後に授業や受付を開始します。', 'Check material and roster', 'Check the grade, unit, word range and rules. Replace a missing roster before continuing. Start the class or open the race lobby when ready.'),
+            ('教材とルールを確認する', '学年・単元・単語の範囲とルールを確認します。単語練習ではクラスを開始し、単語レースでは参加受付を開きます。', 'Check the material and rules', 'Review the grade, unit, word range and rules. Start the class for Vocabulary Practice or open the lobby for Word Race.'),
             ('「大きく映す」を押す', '教室のテレビやプロジェクターに画面を共有します。受付中はQRコードと参加人数が表示されます。全員が入ったら受付を締め切れます。', 'Select Project on screen', 'Share the screen with the class TV or projector. The QR code appears while joining is open. Check the headcount before closing entry.'),
             ('先生の操作に戻る', '「先生の画面に戻る」または Esc キーで投影用の表示を閉じます。個別の記録や申請を見る前に、テレビへの画面共有を止めましょう。', 'Return to the teacher controls', 'Stop screen sharing before viewing student records or requests. Press Esc or Return to teacher screen to exit the projection view.'),
         ],
     ),
     (
-        ('出席番号と参加の管理', 'クラス名簿を使うと、登録した番号だけが参加できます。'),
-        ('Manage attendance', 'Use a class roster to limit joining to the numbers on your list.'),
+        ('出席番号と参加の管理', '参加人数を確認して受付を締め切り、遅れて来た生徒は個別に許可します。'),
+        ('Manage attendance', 'Check the headcount, close entry and approve late arrivals individually.'),
         [
-            ('クラス名簿を登録する', '授業の準備画面で「名簿を作成・編集」を開きます。名簿名と重複しない出席番号を1〜60人分入力します。番号はカンマか改行で区切ります。', 'Create a class roster', 'Choose Create or edit a roster in setup. Name the list and enter 1 to 60 unique attendance numbers separated by commas or line breaks.'),
-            ('授業に使う名簿を選ぶ', '「名簿を保存」を押し、「クラス名簿」で使う名簿を確認します。生徒にはQRコードを読み取り、自分の出席番号で参加するよう伝えます。', 'Select the roster for this class', 'Press Save roster and check which list is selected under Class roster. Ask everyone to scan the QR code and confirm their own number.'),
+            ('QRコードを見せる', '生徒に授業のQRコードを読み取ってもらいます。自分の出席番号を入力し、番号を確認してから参加するよう伝えます。', 'Show the QR code', 'Ask students to scan the QR code for this lesson. Each student enters their own attendance number and checks it before joining.'),
+            ('参加人数を確認する', '全員が参加したら受付を締め切ります。遅れて来た生徒には「先生に参加を申請」を押してもらい、先生が番号を確認してから許可します。', 'Check the headcount', 'Close entry once everyone is in. Late students can select Ask teacher to join. Check their attendance numbers before approving each request.'),
             ('別の端末で入り直すとき', '「参加申請・端末変更」を開き、本人と出席番号を確認します。端末の変更を許可すると、前の端末では続けられなくなります。', 'Approve a change of device', 'Open Join requests and device changes. Verify the student and number before approving. The old device loses access after the change.'),
             ('誤った参加を解除する', '対象の番号を確認し、「参加を解除」を押します。新規参加がロックされます。他の生徒は続けられます。必要に応じて受付を再開します。', 'Remove an incorrect entry', 'Check the number and confirm Remove student. This locks joining. Other students can continue. Reopen joining when you are ready.'),
         ],
@@ -270,7 +270,7 @@ def build(language, destination):
     c.setFont(regular,11)
     c.drawRightString(557,462,'項目を押すと各ページに移動します。' if ja else 'Select a topic to open the page.')
     sections=[
-        (2,4,'授業の準備・投影・クラス名簿','Setup, projection and attendance'),
+        (2,4,'授業の準備・投影・参加の管理','Setup, projection and attendance'),
         (5,6,'単語練習と10種類の問題','Vocabulary Practice and question types'),
         (7,10,'単語レース・途中参加・コースの終了','Word Race, late arrivals and early finishes'),
         (11,13,'道具の使い方と効果','Race items and their effects'),

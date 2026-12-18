@@ -55,6 +55,22 @@ assert.equal(
   'https://raw.githubusercontent.com/AomiyaKT/aomiyalingo/main/public/shared/release.js',
 );
 assert.equal((await legacy()).latest.source, 'repository');
+for (const status of [403, 429, 502, 'offline']) {
+  const fallback = createReleaseReader({
+    fetch: async (url, options) => {
+      if (url === paths[0]) {
+        if (status === 'offline') throw Error('unreachable API');
+        return new Response('', { status });
+      }
+      assert.equal(url, paths[1]);
+      assert.equal(options.redirect, 'error');
+      assert.equal(options.headers.cookie, undefined);
+      assert.equal(options.headers.authorization, undefined);
+      return new Response("export const APP_VERSION = '99';");
+    },
+  });
+  assert.equal((await fallback()).latest.version, '99');
+}
 for (const bad of [
   { ...stable, draft: true },
   { ...stable, prerelease: true },
@@ -87,10 +103,10 @@ const recovering = createReleaseReader({
 assert.equal((await recovering()).available, false);
 fail = false;
 assert.equal((await recovering()).latest, null);
-assert.equal(failures, 1);
+assert.equal(failures, 2);
 clock += 15001;
 assert.equal((await recovering()).available, true);
-assert.equal(failures, 2);
+assert.equal(failures, 3);
 const timed = createReleaseReader({
   timeout: 10,
   fetch: async (url, { signal }) =>

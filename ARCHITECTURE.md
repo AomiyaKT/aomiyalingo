@@ -169,7 +169,7 @@ See `docs/optimization-77.md` for reproducible checks and measurement limits.
 
 `server/updates.mjs` reads public release metadata only from the fixed AomiyaKT
 GitHub repository, with bounded responses, a timeout and a coalesced five-minute
-cache. Live teacher authentication and active lesson/race checks remain uncached.
+cache. If the release API is unavailable or rate-limited, the same deadline covers a fallback read of the public version file. If both requests fail, the teacher browser can check the same public file without cookies or a referrer. The panel lists the page, deployed server and repository separately. Live teacher authentication and active lesson/race checks remain uncached.
 `public/shared/settings-updates.js` keeps release checking separate from a user
 initiated reload of a newer, already deployed server version. It rechecks the
 server version and live classroom state before reloading and blocks unsaved work.
@@ -720,10 +720,10 @@ readiness through the existing authorized avatar endpoint.
 
 ## Nebuta Night IV / ねぶたの夜
 
-The classroom has two modes, practice and race. The existing teacher login, room creation, QR join and scoring code remain authoritative. The browser saves the last valid lesson after a room opens. Reuse returns to setup for confirmation. Projection temporarily moves public classroom elements into a dialog and restores them on exit.
+The classroom has two modes, practice and race. The existing teacher login, room creation, QR join and scoring code remain authoritative. The browser saves the last valid lesson after a room opens. Reuse returns to setup for confirmation. Teacher setup accepts attendance numbers at join time and skips legacy presets with roster restrictions. Existing room snapshots and admission controls remain in force. Projection temporarily moves public classroom elements into a dialog and restores them on exit.
 
-The build applies the Nebuta palette to the shared UI bundles, then adds the responsive theme and motion styles. The teacher player uses the credited SHW recording and reduces volume during spoken prompts. Student pages keep their learning audio. Start-Nebuta.cmd launches a preview with a separate local database and displays a temporary teacher password.
+The build applies the Nebuta palette to the shared UI bundles, then adds the responsive theme and motion styles. The teacher player uses the credited SHW recording and reduces volume during spoken prompts. Student pages keep their learning audio. Start-Nebuta.cmd launches a preview with a separate local database and uses TEACHER_PASSWORD or the Windows user’s encrypted password at %LOCALAPPDATA%/Aomiyalingo/nebuta-teacher.dpapi. Only a randomly generated fallback password is displayed.
 
 単語練習と単語レースの2つの授業で、ねぶたの夜の画面を使います。先生は前回の設定を確認してから授業を作成できます。投影画面は Esc キーで閉じます。先生用の祭囃子は英語の音声に合わせて音量が下がります。生徒の端末では祭囃子を再生しません。
 
-ローカルで確認するには Start-Nebuta.cmd を起動し、表示された一時パスワードでログインします。プレビューのデータは本番と別に保存されます。
+ローカルで確認するには Start-Nebuta.cmd を起動し、設定済みの先生用パスワードでログインします。未設定の場合のみ、一時パスワードが表示されます。プレビューのデータは本番と別に保存されます。

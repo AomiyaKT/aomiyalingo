@@ -8,8 +8,6 @@ export const englishUI = {
   大きく映す: 'Project on screen',
   読み取って参加: 'Scan to join',
   参加人数: 'Participants',
-  '前回の名簿が見つかりません。選び直してください':
-    'Roster no longer available. Select another roster.',
 
   '読み込み中も、下の単語を確認できます。':
     'You can look through the words below while audio loads.',
@@ -50,6 +48,7 @@ export const englishUI = {
   '準備完了・練習を始める': 'Ready · Start practice',
   アプリの更新: 'App updates',
   この画面: 'This page',
+  授業サイト: 'Classroom site',
   GitHubの公開版: 'Public GitHub version',
   更新を確認: 'Check for updates',
   最新版に更新: 'Update to latest version',
@@ -57,7 +56,8 @@ export const englishUI = {
   'GitHubで確認 ↗': 'View on GitHub ↗',
   'GitHubの公開版と、このサーバーのバージョンを確認します。':
     'Check the public GitHub version and this server.',
-  '最新の公開版を使用しています。': 'You are using the latest public version.',
+  'この画面、授業サイト、GitHubは同じバージョンです。':
+    'This page, the classroom site and GitHub are on the same version.',
   'このサーバーで新しいバージョンを利用できます。': 'A newer version is ready on this server.',
   'GitHubに新しい版があります。サーバーへの公開を待っています。':
     'A newer version is on GitHub. It is waiting to be deployed to this server.',
@@ -413,16 +413,6 @@ export const englishUI = {
   '回答を保存できませんでした。': 'Could not save the answer.',
   '引き継ぎが許可されませんでした。先生に相談してください。':
     'Device transfer was not approved. Ask your teacher for help.',
-  クラス名簿: 'Class roster',
-  名簿を使わない: 'Join without a roster',
-  '名簿を作成・編集': 'Create or edit a roster',
-  名簿名: 'Roster name',
-  '出席番号（カンマまたは改行で区切る）': 'Attendance numbers (separated by commas or new lines)',
-  名簿を保存: 'Save roster',
-  この名簿を更新: 'Update roster',
-  '名簿を保存しました。': 'Roster saved.',
-  '名簿名と、重複のない出席番号を1〜60人分入力してください。':
-    'Enter a roster name and between 1 and 60 different attendance numbers.',
   '名簿が見つかりません。': 'Roster not found.',
   'この名簿に出席番号がありません。先生に確認してください。':
     'Your attendance number is missing from this roster. Please ask your teacher.',

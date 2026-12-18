@@ -75,7 +75,7 @@ If audio does not start immediately, tap a play button or interact with the page
 
 You can change vocabulary, example sentences, question settings and game rules from the selected mode. You can also manage participation, reset a race for a fresh setup, review answers and export results as CSV. Deleted records have recovery controls; permanent deletion is a separate action.
 
-Save an attendance-number roster in the setup panel and select it when creating a practice class or race. Students who need individual approval can ask from the student entry page. The teacher can approve under **Join requests and device changes**, including while general joining is closed. Word Race also supports approving an arrival for the next course and restoring a removed racer.
+Open the QR code for the class or race. Once everyone has joined, close entry to prevent additional sign-ins. Students who need individual approval can ask from the student entry page. The teacher can approve under **Join requests and device changes**, including while general joining is closed. Word Race also supports approving an arrival for the next course and restoring a removed racer.
 
 The gear menu includes language, sound, display and help settings. Its update check can tell you when a newer version is available. A source update on GitHub may still need to be published by the person maintaining the server.
 

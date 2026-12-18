@@ -30,6 +30,10 @@ for (const path of [
 ]) {
   const page = await content(path);
   assert.doesNotMatch(page, /battle|紅白|\/(?:practice|race)-demo|data-local-password/i, path);
+  if (['/teacher', '/race-teacher'].includes(path)) {
+    assert.doesNotMatch(page, /attendance-setup|attendance-roster|名簿を作成/);
+    assert.match(page, /data-admission-list/);
+  }
   if (['/student', '/race'].includes(path)) assert.doesNotMatch(page, /festival-music/);
   if (['/', '/teacher', '/race-teacher'].includes(path)) assert.match(page, /festival-music\.js/);
   for (const [asset] of page.matchAll(/\/art\/[\w./-]+\.(?:webp|svg|png)/g)) art.add(asset);

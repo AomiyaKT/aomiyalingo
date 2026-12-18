@@ -18,7 +18,6 @@ const tq = (s) => document.querySelector(s),
   modeNames = course.exerciseNames;
 const materialPicker = mountCurriculumPicker(tq('#class-grade'));
 const teacherAdmissions = createTeacherAdmissions({
-  setup: tq('#attendance-setup'),
   panel: tq('#attendance-panel'),
   mode: 'practice',
   request: (...args) => aomiNetwork.request(...args),
@@ -310,7 +309,6 @@ tq('#new-class-form').onsubmit = async (event) => {
       unit: curriculumSelection(tq('#class-grade').value).unit,
       title: tq('#class-title').value,
       format: practiceFormat,
-      rosterId: teacherAdmissions.selected(),
       roundSize: Number(tq('#round-size').value),
       wordGroup: tq('#word-group').value,
       modes: [...document.querySelectorAll('[name=lesson-mode]:checked')].map(

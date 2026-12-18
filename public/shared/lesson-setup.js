@@ -26,7 +26,8 @@ export function lastLesson(mode) {
   mode ||= lessons.last;
   if (!Object.hasOwn(label, mode)) return null;
   const values = lessons[mode];
-  if (!values) return null;
+  // A restricted legacy lesson cannot be repeated safely without the roster picker.
+  if (!values || values.rosterId) return null;
   const material = curriculumValue(values.grade, values.unit);
   const entry = curriculumSelection(material);
   if (entry.grade !== values.grade || entry.unit !== values.unit) return null;
@@ -46,29 +47,6 @@ export function repeatRequested() {
     location.pathname + (query ? '?' + query : '') + location.hash,
   );
   return true;
-}
-
-// A removed roster must never silently switch a restricted lesson to open entry.
-export function selectSavedRoster(select, rosterId) {
-  if (!rosterId) return;
-  const exists = [...select.options].some((option) => option.value === rosterId);
-  if (exists) {
-    select.value = rosterId;
-    return;
-  }
-  const missing = new Option('前回の名簿が見つかりません。選び直してください', '');
-  missing.disabled = true;
-  select.prepend(missing);
-  select.selectedIndex = 0;
-  select.setCustomValidity(missing.textContent);
-  select.addEventListener(
-    'change',
-    () => {
-      select.setCustomValidity('');
-      missing.remove();
-    },
-    { once: true },
-  );
 }
 
 // The modal takes over only the public, live parts of the board. Moving these

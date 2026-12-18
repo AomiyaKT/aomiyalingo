@@ -1,15 +1,48 @@
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 // Local classroom preview. All student devices use this PC's LAN address.
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { networkInterfaces, hostname } from 'node:os';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { database } from '../tests/database.mjs';
 import worker from '../dist/server/index.js';
 
 mkdirSync('output/nebuta-preview', { recursive: true });
 const DB = database('output/nebuta-preview/classroom.sqlite');
-const password = process.env.TEACHER_PASSWORD || randomBytes(6).toString('base64url');
+// Private to the Windows user. Never write the configured password to the launch log.
+function savedPassword() {
+  if (process.platform !== 'win32' || !process.env.LOCALAPPDATA) return;
+  const file = join(process.env.LOCALAPPDATA, 'Aomiyalingo', 'nebuta-teacher.dpapi');
+  if (!existsSync(file)) return;
+  const shell = join(
+    process.env.SystemRoot,
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe',
+  );
+  const command = [
+    "$ErrorActionPreference='Stop'",
+    // Do not inherit PowerShell 7 modules when launching Windows PowerShell.
+    "$env:PSModulePath = Join-Path $PSHOME 'Modules'",
+    '[Console]::OutputEncoding=[Text.Encoding]::UTF8',
+    "$file = Join-Path $env:LOCALAPPDATA 'Aomiyalingo/nebuta-teacher.dpapi'",
+    '$secret = Get-Content -LiteralPath $file -Raw | ConvertTo-SecureString',
+    "[Console]::Write([System.Net.NetworkCredential]::new('', $secret).Password)",
+  ].join('; ');
+  const value = execFileSync(shell, ['-NoProfile', '-NonInteractive', '-Command', command], {
+    encoding: 'utf8',
+    windowsHide: true,
+    timeout: 10000,
+    stdio: ['pipe', 'pipe', 'ignore'],
+  });
+  if (!value) throw new Error('Could not unlock the local teacher password.');
+  return value;
+}
+
+const configuredPassword = process.env.TEACHER_PASSWORD || savedPassword();
+const password = configuredPassword || randomBytes(6).toString('base64url');
 const env = { DB, TEACHER_PASSWORD: password },
   port = Number(process.env.NEBUTA_PORT || 8796);
 const addresses = () =>
@@ -95,6 +128,7 @@ server.on('error', async (error) => {
 });
 server.listen(port, '0.0.0.0', () => {
   console.log('Teacher preview on ' + hostname() + ': ' + url);
-  console.log('Local teacher password: ' + password);
+  if (configuredPassword) console.log('Using the configured teacher password.');
+  else console.log('Local teacher password: ' + password);
   openTeacher();
 });
