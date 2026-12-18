@@ -4,8 +4,12 @@ All outputs stay inside this project. Pass --font-dir to use an alternate folder
 containing meiryo.ttc, meiryob.ttc, arial.ttf and arialbd.ttf.
 """
 from pathlib import Path
+from io import BytesIO
 import argparse
 import shutil
+import re
+from reportlab.lib.utils import ImageReader
+from PIL import Image
 from xml.sax.saxutils import escape
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
@@ -18,14 +22,14 @@ from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://aomiyalingo.minamiyakk.chatgpt.site/'
-EDITION = '2026-10-29'
-RELEASE = '76'
+EDITION = '2026-12-18'
+RELEASE = re.search(r"APP_VERSION = '([^']+)'", (ROOT / 'public/shared/release.js').read_text(encoding='utf-8')).group(1)
 PAGES = [
     (
         ('まずは、ここから', 'ログインしたあと、学び方を選びます。'),
         ('Start here', 'Sign in first, then choose how your class will learn.'),
         [
-            ('先生のホームを開く', '下のリンクをブラウザーで開きます。このガイドはRelease 76用です。公開サイトへの新機能の反映は、管理者が別途行います。', 'Open the teacher home', 'Open the link below. This guide covers Release 76. New features reach the hosted website after a separate administrator deployment.'),
+            ('先生のホームを開く', '各ページ下のリンクから開きます。歯車の「状態」で版を確認してください。公開サイトに反映されるまでは画面が異なる場合があります。', 'Open Teacher Home', 'Use the link at the foot of any page. Check the version under Settings and Status. The hosted site may still show an earlier version.'),
             ('パスワードを入力する', '先生用パスワードを入力してログインします。生徒にパスワードを伝える必要はありません。', 'Enter the teacher password', 'Sign in with your teacher password. Students do not need this password; they use the QR code for your class.'),
             ('学び方を選ぶ', '「単語練習」または「単語レース」を選びます。教材とルールは、それぞれのモードで設定します。', 'Choose a learning mode', 'Choose Vocabulary Practice or Word Race. Select the material and adjust the rules within that mode.'),
             ('日本語・英語を切り替える', '歯車の「表示言語」で切り替えます。初期表示は日本語です。設定は使っているブラウザーに保存されます。', 'Switch Japanese / English', 'In the gear menu, change Interface language. Japanese is the default. This preference is saved in the current browser.'),
@@ -46,7 +50,7 @@ PAGES = [
         ('Ten question types', 'Step-up learning combines word, sentence and listening tasks.'),
         [
             ('ことばの基礎：3種類', '英語の意味を選ぶ・英語を聞いて選ぶ・文字を選んでつづる。選んだ文字は、もう一度押すと戻せます。', 'Word foundations: 3 types', 'Choose a meaning, listen and choose the English word, or spell with letter tiles. Tap a selected letter to return it.'),
-            ('ペアをつなぐ：2種類', '英語と意味をつなぐ「ことばのペア」と、音声を聞いてつなぐ「音声のペア」があります。', 'Matching: 2 types', 'Match English words to meanings, or listen to audio and match it to the corresponding word or meaning.'),
+            ('ペアをつなぐ：2種類', '英語と意味、または音声と英語をつなぎます。新しい授業では、単語が十分にあれば4組を作ります。', 'Matching: 2 types', 'Match words to meanings or recordings to English words. New lessons use four pairs when enough words are available.'),
             ('文をつくる：2種類', '語を並べて文をつくる問題と、文の空欄を埋める問題です。画面に表示される指示に従って答えます。', 'Sentence work: 2 types', 'Put word tiles in order to build a sentence, or fill a gap in a sentence. Follow the instructions on screen.'),
             ('聞いて答える：3種類', '聞いた文を並べる・聞いて空欄を埋める・聞こえた英語を入力する。ヒントの使用は記録に残ります。', 'Listening production: 3 types', 'Order a sentence you hear, fill a listening gap, or type what you hear. Hint use is recorded for the teacher.'),
         ],
@@ -108,7 +112,7 @@ PAGES = [
             ('各モードで教材・ルールを編集', '練習は「単語・練習の設定」、レースは「単語・ゲームの設定」を開きます。変更後は保存してください。', 'Edit material within each mode', 'Open the vocabulary/practice settings or vocabulary/game settings in the relevant mode. Save your changes before closing.'),
             ('変更は新しい授業から', '進行中のクラスやレースは、開始時の内容を使います。新しい設定を使うには、新しいクラスやレースを準備します。', 'Use changes in a new session', 'An existing class or race keeps the settings captured when it was created. Prepare a new class or race to use the edited settings.'),
             ('歯車で音・文字・動きを調整', '音量・文字サイズ・くっきり表示・動きの軽減・表示言語を変更できます。設定はこのブラウザーに保存されます。', 'Use the gear for sound and display', 'Adjust volume, text size, clearer outlines, reduced motion and interface language. Preferences are stored in this browser.'),
-            ('音楽は先生の画面だけ', '先生の音楽は初期音量20％。生徒のQR参加画面では流れません。最初は画面を一度押す必要がある場合があります。', 'Music is for teacher screens only', 'Teacher music defaults to 20% volume. Student QR pages do not play background music. A first click may be needed to enable audio.'),
+            ('音楽は先生の画面だけ', '「お囃子」で再生・一時停止、横の矢印で音量を調整します。英語の再生中は音量が下がります。生徒の端末には流れません。', 'Music is for teacher screens only', 'Select Music to start or pause the festival track. Use the arrow to set volume. Music softens during speech and stays off student devices.'),
         ],
     ),
     (
@@ -180,6 +184,41 @@ PAGES.insert(-1, (
 ))
 
 
+PAGES[1:1] = [
+    (
+        ('授業を準備して教室に映す', '授業の設定を確認してから、参加用の画面を映します。'),
+        ('Prepare and project a lesson', 'Review your setup before sharing the classroom screen.'),
+        [
+            ('前の授業と同じ設定を使う', '同じブラウザーで先生のホームを開き、「前回の設定を使う」を押します。初めてのときは単語練習か単語レースを選びます。', 'Reuse a lesson setup', 'Open Teacher Home in the same browser and choose Use previous setup. On your first visit, choose Vocabulary Practice or Word Race.'),
+            ('教材と名簿を確認する', '学年・単元・範囲・ルールを確認します。前回の名簿が見つからないときは選び直してください。確認後に授業や受付を開始します。', 'Check material and roster', 'Check the grade, unit, word range and rules. Replace a missing roster before continuing. Start the class or open the race lobby when ready.'),
+            ('「大きく映す」を押す', '教室のテレビやプロジェクターに画面を共有します。受付中はQRコードと参加人数が表示されます。全員が入ったら受付を締め切れます。', 'Select Project on screen', 'Share the screen with the class TV or projector. The QR code appears while joining is open. Check the headcount before closing entry.'),
+            ('先生の操作に戻る', '「先生の画面に戻る」または Esc キーで投影用の表示を閉じます。個別の記録や申請を見る前に、テレビへの画面共有を止めましょう。', 'Return to the teacher controls', 'Stop screen sharing before viewing student records or requests. Press Esc or Return to teacher screen to exit the projection view.'),
+        ],
+    ),
+    (
+        ('出席番号と参加の管理', 'クラス名簿を使うと、登録した番号だけが参加できます。'),
+        ('Manage attendance', 'Use a class roster to limit joining to the numbers on your list.'),
+        [
+            ('クラス名簿を登録する', '授業の準備画面で「名簿を作成・編集」を開きます。名簿名と重複しない出席番号を1〜60人分入力します。番号はカンマか改行で区切ります。', 'Create a class roster', 'Choose Create or edit a roster in setup. Name the list and enter 1 to 60 unique attendance numbers separated by commas or line breaks.'),
+            ('授業に使う名簿を選ぶ', '「名簿を保存」を押し、「クラス名簿」で使う名簿を確認します。生徒にはQRコードを読み取り、自分の出席番号で参加するよう伝えます。', 'Select the roster for this class', 'Press Save roster and check which list is selected under Class roster. Ask everyone to scan the QR code and confirm their own number.'),
+            ('別の端末で入り直すとき', '「参加申請・端末変更」を開き、本人と出席番号を確認します。端末の変更を許可すると、前の端末では続けられなくなります。', 'Approve a change of device', 'Open Join requests and device changes. Verify the student and number before approving. The old device loses access after the change.'),
+            ('誤った参加を解除する', '対象の番号を確認し、「参加を解除」を押します。新規参加がロックされます。他の生徒は続けられます。必要に応じて受付を再開します。', 'Remove an incorrect entry', 'Check the number and confirm Remove student. This locks joining. Other students can continue. Reopen joining when you are ready.'),
+        ],
+    ),
+]
+
+PAGES.insert(7, (
+    ('遅れて参加する生徒がいるとき', '授業の残り時間に合わせて、参加するコースを決めます。'),
+    ('Late arrivals and early finishes', 'Keep the same room and decide when a late student will start.'),
+    [
+        ('参加申請を確認する', '受付を締め切った後は、生徒が「先生に参加を申請」を押します。「参加申請・端末変更」で番号を確認し、参加させる場合は「今すぐ許可」を押します。', 'Review a request', 'When joining is closed, the student can select Ask teacher to join. Check the number under Join requests and device changes. Choose Approve now if available.'),
+        ('次のコースで合流する', '次のコースがある場合は、新規の申請に「次のコースから許可」を選べます。生徒には画面を開いたまま待つように伝えます。', 'Let a student join the next course', 'For a new request, choose Approve from next course when offered. Ask the student to leave the page open until the next course starts.'),
+        ('今のコースだけを終える', '「コースを終了」を押し、未完了の人数を確認します。確定すると回答を締め切り、提出済みの回答と得点で集計します。', 'End just the current course', 'Choose End course and check how many students are still working. Confirm to stop answers and count the scores already earned.'),
+        ('結果を見て次へ進む', '結果を確認し、次のコースを開始します。途中だった生徒も参加できます。「レースを終了」はレース全体を終えるときに使います。', 'Start the next course', 'Review results and start the next course. Students who were still working can take part. Use End race only to finish the whole race.'),
+    ],
+))
+
+
 def build(language, destination):
     ja = language == 'ja'
     regular, bold = ('JP', 'JPB') if ja else ('EN', 'ENB')
@@ -189,16 +228,83 @@ def build(language, destination):
     c.setSubject(f'Teacher instructions, Release {RELEASE}, {EDITION}')
     c.setViewerPreference('DisplayDocTitle', 'true')
     c._doc.Catalog.Lang = PDFString('ja-JP' if ja else 'en-US')
-    dark, green = HexColor('#3c3c3c'), HexColor('#58cc02')
-    for number, (jp, en, steps) in enumerate(PAGES, 1):
+    dark, accent = HexColor('#112746'), HexColor('#bb4c21')
+    teal = HexColor('#09677a')
+    total = len(PAGES) + 1
+    # Embed a single compressed copy of the classroom illustration for print.
+    jpeg = BytesIO()
+    with Image.open(ROOT/'public/art/dragon.webp') as artwork:
+        artwork.convert('RGB').save(jpeg, format='JPEG', quality=85, optimize=True)
+    dragon = ImageReader(jpeg)
+    def footer(number):
+        c.setStrokeColor(HexColor('#ced9e5'))
+        c.line(38,86,557,86)
+        c.setFont(bold,11)
+        c.setFillColor(teal)
+        c.drawString(38,63,'先生のホームを開く' if ja else 'Open Teacher Home')
+        c.linkURL(BASE,(38,56,195,77),relative=0)
+        if number>1:
+            c.drawRightString(557,63,'目次に戻る' if ja else 'Back to contents')
+            c.linkAbsolute('', 'contents', (430,56,557,77), thickness=0)
+        c.setFont(regular,9.5)
+        c.setFillColor(HexColor('#455c74'))
+        c.drawString(38,38, f'{EDITION}   /   Release {RELEASE}   /   '+('インターネット接続が必要です' if ja else 'Internet connection required'))
+        c.drawRightString(557,38,f'{number:02}   /   {total}')
+        c.showPage()
+
+    c.bookmarkPage('contents')
+    c.addOutlineEntry('目次' if ja else 'Contents', 'contents', level=0)
+    c.setFillColor(dark)
+    c.rect(0,503,596,340,fill=1,stroke=0)
+    c.drawImage(dragon,0,503,595.28,595.28*dragon.getSize()[1]/dragon.getSize()[0])
+    c.setFont('ENB',15)
+    c.setFillColor(HexColor('#ffc47e'))
+    c.drawString(38,796,'Aomiyalingo')
+    c.drawRightString(557,796,'NEBUTA NIGHT    /    '+RELEASE)
+    c.setFont(bold,32)
+    c.setFillColor(HexColor('#ffffff'))
+    c.drawString(38,740, '先生用ガイド' if ja else 'Teacher guide')
+    c.setFont(bold,19)
+    c.setFillColor(dark)
+    c.drawString(38,462,'目次' if ja else 'Contents')
+    c.setFont(regular,11)
+    c.drawRightString(557,462,'項目を押すと各ページに移動します。' if ja else 'Select a topic to open the page.')
+    sections=[
+        (2,4,'授業の準備・投影・クラス名簿','Setup, projection and attendance'),
+        (5,6,'単語練習と10種類の問題','Vocabulary Practice and question types'),
+        (7,10,'単語レース・途中参加・コースの終了','Word Race, late arrivals and early finishes'),
+        (11,13,'道具の使い方と効果','Race items and their effects'),
+        (14,15,'生徒への声かけ・結果の保存','Student instructions and results'),
+        (16,17,'音楽と表示の設定・教材のバックアップ','Music, display and material backups'),
+        (18,19,'更新の確認とトラブル対応','Updates and troubleshooting'),
+    ]
+    assert sections[-1][1] == total
+    for i,(start,end,topic_jp,topic_en) in enumerate(sections):
+        y=418-48*i
+        c.setStrokeColor(HexColor('#d6e1eb'))
+        c.line(38,y+28,557,y+28)
+        c.setFont('ENB',13)
+        c.setFillColor(accent)
+        c.drawString(38,y,f'{start:02} - {end:02}')
+        c.setFillColor(dark)
+        c.setFont(bold,15)
+        c.drawString(115,y,topic_jp if ja else topic_en)
+        c.setFillColor(teal)
+        c.drawRightString(555,y,'>')
+        c.linkAbsolute('',f'page-{start}',(38,y-17,557,y+26),thickness=0)
+    footer(1)
+    for number, (jp, en, steps) in enumerate(PAGES, 2):
         title, subtitle = jp if ja else en
         c.bookmarkPage(f'page-{number}')
         c.addOutlineEntry(title, f'page-{number}', level=0)
-        c.setFillColor(green)
-        c.roundRect(38, 769, 519, 38, 12, fill=1, stroke=0)
+        c.setFillColor(dark)
+        c.rect(0,769,596,74,fill=1,stroke=0)
+        c.setFont('ENB',16)
+        c.setFillColor(HexColor('#ffc47e'))
+        c.drawString(38,796,'Aomiyalingo')
+        c.setFont(bold,12)
         c.setFillColor(HexColor('#ffffff'))
-        c.setFont(bold, 15)
-        c.drawString(53, 782, 'Aomiyalingo  |  ' + ('先生用ガイド' if ja else 'Teacher guide'))
+        c.drawRightString(557,796,next((j if ja else e) for a,b,j,e in sections if a<=number<=b))
         size = 26
         while pdfmetrics.stringWidth(title, bold, size) > 519:
             size -= .5
@@ -213,13 +319,13 @@ def build(language, destination):
         for index, row in enumerate(steps):
             head, body = row[:2] if ja else row[2:]
             top = 638-index*135
-            c.setFillColor(HexColor('#f3fbe8') if index < 3 else HexColor('#f5f7fa'))
+            c.setFillColor(HexColor('#f1f5fa') if index < 3 else HexColor('#fff4e5'))
             c.roundRect(38, top-117, 519, 121, 12, fill=1, stroke=0)
-            c.setFillColor(green if index < 3 else HexColor('#1cb0f6'))
+            c.setFillColor(teal if index < 3 else accent)
             c.circle(61, top-19, 15, fill=1, stroke=0)
             c.setFillColor(HexColor('#ffffff'))
             c.setFont(bold, 14)
-            c.drawCentredString(61, top-24, str(index+1) if index < 3 else '!')
+            c.drawCentredString(61, top-24, str(index+1))
             font_size = 17.5
             while pdfmetrics.stringWidth(head, bold, font_size) > 451:
                 font_size -= .5
@@ -232,20 +338,11 @@ def build(language, destination):
             _, h=p.wrap(485,82)
             assert h<=66,(language,title,head,h)
             p.drawOn(c,53,top-43-h)
-        c.setFont(regular,9)
-        c.setFillColor(HexColor('#666666'))
-        c.drawString(38,38, f'{EDITION}  |  Release {RELEASE}  |  '+('インターネット接続が必要です' if ja else 'Internet connection required'))
-        c.drawRightString(557,38,f'{number} / {len(PAGES)}')
-        c.setFont(bold,10.5)
-        c.setFillColor(HexColor('#168aca'))
-        label='先生用ページを開く（クリック）' if ja else 'Open Aomiyalingo (click)'
-        c.drawString(38,63,label)
-        c.linkURL(BASE,(38,57,300,76),relative=0)
-        c.showPage()
+        footer(number)
     c.save()
     reader=PdfReader(destination)
-    assert len(reader.pages)==len(PAGES)
-    assert all(len(p.extract_text())>200 for p in reader.pages)
+    assert len(reader.pages)==total
+    assert all(len(p.extract_text())>200 for p in reader.pages[1:])
     assert all(any(a.get_object().get('/A',{}).get('/URI')==BASE for a in p.get('/Annots',[])) for p in reader.pages)
 
 
@@ -261,4 +358,4 @@ if __name__=='__main__':
         dest=out/name
         build(lang,dest)
         shutil.copy2(dest,ROOT/'public/help'/name)
-        print(f'{dest}: {len(PAGES)} pages, {dest.stat().st_size} bytes')
+        print(f'{dest}: {len(PAGES)+1} pages, {dest.stat().st_size} bytes')

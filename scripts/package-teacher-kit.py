@@ -9,8 +9,8 @@ url = 'https://aomiyalingo.minamiyakk.chatgpt.site/'
 launcher = f'''<!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aomiyalingo · Start here / ここから開始</title>
-<style>body{{font:20px/1.7 Arial,Meiryo,sans-serif;color:#3c3c3c;max-width:760px;margin:48px auto;padding:24px}}h1{{color:#58a700}}a{{display:block;padding:20px;margin:18px 0;border:2px solid #e5e5e5;border-bottom-width:5px;border-radius:16px;color:#1899d6;text-decoration:none;font-weight:bold}}a:first-of-type{{background:#58cc02;border-color:#58a700;color:#fff;text-align:center}}small{{display:block;font-size:16px}}</style>
-<h1>Aomiyalingo</h1><p>先生用 / For teachers · Release {version}</p>
+<style>body{{font:20px/1.7 Arial,Meiryo,sans-serif;color:#12233e;max-width:760px;margin:48px auto;padding:24px}}h1{{color:#10213b}}a{{display:block;padding:20px;margin:18px 0;border:2px solid #c4d6e9;border-bottom-width:5px;border-radius:16px;color:#155579;text-decoration:none;font-weight:bold}}a:first-of-type{{background:#ffbe6b;border-color:#e39138;color:#10213b;text-align:center}}small{{display:block;font-size:16px}}</style>
+<h1>Aomiyalingo</h1><p>先生用 / For teachers · Nebuta Night · Release {version}</p>
 <a href="{url}">先生のホームを開く<br>OPEN TEACHER HOME</a>
 <a href="Teacher-Guide-Japanese.pdf">日本語の説明書 / Japanese guide (PDF)</a>
 <a href="Teacher-Guide-English.pdf">英語の説明書 / English guide (PDF)</a>
@@ -21,7 +21,7 @@ instructions = '''Aomiyalingo — 先生用 / Teacher starter kit
 
 1. ZIPを展開します。/ Extract this ZIP.
 2. START-HERE.htmlをダブルクリックします。/ Double-click START-HERE.html.
-3. 緑のボタンから先生のホームを開きます。/ Use the green button to open Teacher Home.
+3. オレンジ色のボタンから先生のホームを開きます。/ Use the orange button to open Teacher Home.
 
 インターネット接続と先生用パスワードが必要です。
 Internet access and a teacher password are required.

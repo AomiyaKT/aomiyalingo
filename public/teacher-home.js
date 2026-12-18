@@ -1,14 +1,25 @@
-'use strict';
+import { lastLesson } from './shared/lesson-setup.js';
+('use strict');
 (() => {
   const q = (s) => document.querySelector(s);
-  const destinations = { practice: '/teacher', race: '/race-teacher' };
+  const destinations = {
+    practice: '/teacher',
+    race: '/race-teacher',
+  };
   function showChooser() {
     q('#teacher-access').hidden = true;
     q('#mode-chooser').hidden = false;
     q('#teacher-account-settings').hidden = false;
     q('#teacher-logout').hidden = false;
-    const target = destinations[new URLSearchParams(location.search).get('next')];
-    if (target) return location.replace(target);
+    const next = new URLSearchParams(location.search).get('next');
+    if (Object.hasOwn(destinations, next)) return location.replace(destinations[next]);
+    const lesson = lastLesson();
+    if (lesson) {
+      const link = q('#repeat-lesson');
+      link.href = destinations[lesson.surface] + '?reuse=1';
+      link.hidden = false;
+      link.querySelector('small').textContent = lesson.caption;
+    }
     q('#chooser-title').focus();
     interactionEffects.enter(q('#mode-chooser'));
   }

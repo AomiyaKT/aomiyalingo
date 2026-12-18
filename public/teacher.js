@@ -1,4 +1,10 @@
-'use strict';
+import {
+  rememberLesson,
+  lastLesson,
+  repeatRequested,
+  installProjection,
+} from './shared/lesson-setup.js';
+('use strict');
 import { createTeacherAdmissions } from './shared/teacher-admissions.js';
 import { createTeacherRoster } from './practice/teacher-roster.js';
 import { createTeacherAnalysis } from './practice/teacher-analysis.js';
@@ -30,7 +36,11 @@ let classes = [],
   recordsBusy = false,
   refreshEpoch = 0;
 let controlsBusy = false;
-let preparingClass = null;
+const project = installProjection('practice', {
+  before: tq('#student-link'),
+  image: tq('.qr-panel img'),
+});
+let preparingClass = repeatRequested() ? true : null;
 function currentClass() {
   return lastData?.classroom?.id === classId
     ? lastData.classroom
@@ -60,6 +70,21 @@ function syncPracticeFlow() {
     location.origin,
     'practice',
     state.canJoin ? room.id : null,
+  );
+  project(
+    state.canJoin
+      ? {
+          id: room.id,
+          action: 'pause-button',
+          accepting: room.accepting && !room.join_locked,
+          count: lastData?.classroom?.id === room.id ? lastData.students.length : 0,
+          status: room.paused ? '一時停止中' : room.accepting ? '参加受付中' : '参加締切',
+          detail:
+            lastData?.classroom?.id === room.id
+              ? '練習完了 ' + lastData.students.filter((s) => s.done).length + '人'
+              : '',
+        }
+      : null,
   );
   interfaceText('.qr-panel h2', state.canJoin ? '生徒用QR' : '記録保存済み');
   interfaceText(
@@ -107,7 +132,29 @@ async function loadClasses() {
   if (!editorDefaultsLoaded) {
     const saved = await teacherApi('config');
     gradeRoot = saved.config;
+    const previous = lastLesson('practice');
+    if (previous) {
+      tq('#class-grade').value = previous.material;
+      materialPicker?.sync();
+    }
     selectClassGrade();
+    if (previous) {
+      if (previous.title) tq('#class-title').value = previous.title;
+      if (previous.format === practiceFormat) {
+        for (const [id, value] of [
+          ['round-size', previous.roundSize],
+          ['word-group', previous.wordGroup],
+        ]) {
+          const field = tq('#' + id);
+          if (!field.options || [...field.options].some((o) => o.value === String(value)))
+            field.value = value;
+        }
+        if (Array.isArray(previous.modes))
+          for (const input of document.querySelectorAll('[name=lesson-mode]'))
+            input.checked = previous.modes.includes(input.value);
+      }
+    }
+
     editorDefaultsLoaded = true;
     updateLessonOptions();
   }
@@ -185,6 +232,14 @@ async function createPracticeClass(payload) {
   tq('#new-class-error').hidden = true;
   try {
     const room = await teacherApi('classes', payload);
+    const defaultTitle =
+      curriculumSelection(tq('#class-grade').value).label +
+      ' · ' +
+      new Date().toLocaleDateString('ja-JP');
+    rememberLesson('practice', {
+      ...payload,
+      title: payload.title === defaultTitle ? '' : payload.title,
+    });
     classId = room.id;
     lastData = null;
     selectedStudent = null;

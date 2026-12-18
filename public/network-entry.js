@@ -1,8 +1,15 @@
-import { renderClassroomLink } from './shared/classroom-links.js';
+import { renderClassroomLink, classroomOrigin } from './shared/classroom-links.js';
 import { createAudioPreparation } from './shared/audio-preparation.js';
 window.aomiAudioPreparation = createAudioPreparation();
 window.aomiPreparedAudioURL = (url) => window.aomiAudioPreparation.resolve(url);
-window.aomiClassroomLink = renderClassroomLink;
+window.aomiClassroomLink = (image, link, origin, kind, id) => {
+  renderClassroomLink(image, link, origin, kind, id);
+  if (id)
+    classroomOrigin(origin).then((resolved) => {
+      if (resolved !== origin && !image.hidden && image.dataset.classroom === id)
+        renderClassroomLink(image, link, resolved, kind, id);
+    });
+};
 import { createRequest } from './shared/request.js';
 import { createRuntimeStatus } from './shared/runtime-status.js';
 import { createConnectionNotice } from './shared/connection-notice.js';

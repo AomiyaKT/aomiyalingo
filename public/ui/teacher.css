@@ -15,3 +15,4 @@
 @import './states.css' layer(states);
 @import './teacher-stage.css' layer(screens);
 @import './curriculum-picker.css' layer(screens);
+@import './coast.css';

@@ -10,3 +10,5 @@
 @import './exercises.css' layer(screens);
 @import './student-layout.css' layer(screens);
 @import './states.css' layer(states);
+@import './coast.css';
+@import './learner.css';

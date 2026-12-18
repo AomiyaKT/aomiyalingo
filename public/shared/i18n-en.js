@@ -1,5 +1,16 @@
 // UI strings only. Curriculum meanings and student answers are never translated.
 export const englishUI = {
+  今日のレッスン: "Today's lesson",
+  前回の設定を使う: 'Use previous setup',
+  灯りのものがたり: 'A story of lights',
+  '学ぶたび、青森の夜が輝く。': 'Light up Aomori with every lesson.',
+  ねぶた画廊: 'Nebuta gallery',
+  大きく映す: 'Project on screen',
+  読み取って参加: 'Scan to join',
+  参加人数: 'Participants',
+  '前回の名簿が見つかりません。選び直してください':
+    'Roster no longer available. Select another roster.',
+
   '読み込み中も、下の単語を確認できます。':
     'You can look through the words below while audio loads.',
   残りの音声を再読み込み: 'Retry remaining audio',
@@ -416,10 +427,10 @@ export const englishUI = {
   'この名簿に出席番号がありません。先生に確認してください。':
     'Your attendance number is missing from this roster. Please ask your teacher.',
   '参加するには先生の許可が必要です。': 'Ask your teacher to approve your entry.',
-  '先生に参加を申請': 'Ask teacher to join',
+  先生に参加を申請: 'Ask teacher to join',
   '参加申請・端末変更': 'Join requests and device changes',
   '参加申請・端末変更（未処理 {{0}}件）': 'Join requests and device changes ({{0}} waiting)',
-  '参加希望': 'Request to join',
+  参加希望: 'Request to join',
   端末変更: 'Change device',
   許可済み: 'Approved',
   今すぐ許可: 'Approve now',
@@ -435,10 +446,13 @@ export const englishUI = {
     'That number is in use or the race state changed.',
   '参加申請を更新しました。': 'Join request updated.',
   '参加申請はありません。': 'No join requests.',
-  '参加申請を送りました。先生の許可をお待ちください。': 'Request sent. Wait for your teacher to approve.',
+  '参加申請を送りました。先生の許可をお待ちください。':
+    'Request sent. Wait for your teacher to approve.',
   '許可されました。次のコースまでお待ちください。': 'Approved. Wait for the next course.',
-  '参加申請は許可されませんでした。先生に確認してください。': 'Entry was declined. Please ask your teacher.',
-  '参加申請の状態が変わりました。先生に確認してください。': 'Your request changed. Please ask your teacher.',
+  '参加申請は許可されませんでした。先生に確認してください。':
+    'Entry was declined. Please ask your teacher.',
+  '参加申請の状態が変わりました。先生に確認してください。':
+    'Your request changed. Please ask your teacher.',
   '参加申請が見つかりません。': 'Join request not found.',
   'この活動は終了しました。': 'This activity has ended.',
   '参加先を確認してください。': 'Check which activity you are joining.',
@@ -1400,6 +1414,7 @@ export const englishUI = {
   '学ぶって、たのしい。': 'Learning is fun.',
   '今日のレッスンを、始めましょう。': "Let's start today's lesson.",
   先生のホーム: 'Teacher Home',
+  '今日は、どのモードで学びますか？': 'How shall we learn today?',
   '今日は、どちらで学びますか？': 'How shall we learn today?',
   'モードを選んで、レッスンを準備しましょう。': 'Choose a mode and prepare your lesson.',
   '聞いて、選んで、つづって。': 'Listen, choose and spell.',

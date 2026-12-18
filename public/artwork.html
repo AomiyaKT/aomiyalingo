@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#080E20" />
+    <title>灯りのものがたり ｜ Aomiyalingo</title>
+    <link rel="icon" href="art/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/nebuta/motion.css" />
+    <link rel="stylesheet" href="/nebuta/dock.css" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --night: #080e20;
+        --navy: #142039;
+        --ivory: #f3e9d2;
+        --amber: #f4b968;
+        --red: #d94b36;
+        --mint: #61c6a1;
+        --secondary: #b6c6d9;
+        --line: #314762;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse 95% 520px at 85% -170px, #213b55, transparent 92%), var(--night);
+        color: var(--ivory);
+        font-family:
+          'Hiragino Maru Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Microsoft YaHei', sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      [lang='zh-Hans'] {
+        font-family: 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+        color: var(--secondary);
+        font-weight: 400;
+        letter-spacing: 0.025em;
+      }
+      .wrap {
+        width: min(1200px, 90%);
+        margin: auto;
+      }
+      header {
+        position: relative;
+        border-bottom: 1px solid var(--line);
+        overflow: hidden;
+      }
+      header::after {
+        content: '';
+        position: absolute;
+        inset: auto -3% -20px auto;
+        width: 35%;
+        height: 100%;
+        background: url('art/waves.svg') right bottom/contain no-repeat;
+        opacity: 0.33;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .mast {
+        position: relative;
+        z-index: 1;
+        padding: 39px 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 26px;
+      }
+      .id {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font:
+          800 19px/1.05 'Trebuchet MS',
+          sans-serif;
+        letter-spacing: 0.015em;
+        color: var(--amber);
+      }
+      .id img {
+        width: 36px;
+        height: 36px;
+        object-fit: contain;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        margin-top: 18px;
+        display: flex;
+        align-items: baseline;
+        gap: 24px;
+        flex-wrap: wrap;
+        font-size: clamp(28px, 3.5vw, 44px);
+        line-height: 1.35;
+        letter-spacing: 0.04em;
+        font-weight: 800;
+      }
+      h1 span {
+        font-size: 16px;
+      }
+      .note {
+        align-self: end;
+        font-size: 14px;
+        line-height: 1.8;
+        text-align: right;
+      }
+      .note span {
+        display: block;
+        font-size: 13px;
+      }
+      .note::before {
+        content: '↗';
+        color: var(--amber);
+        margin-right: 6px;
+      }
+      main {
+        padding: 3px 0 62px;
+      }
+      section {
+        margin-top: clamp(30px, 4.6vw, 58px);
+      }
+      h2 {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: clamp(19px, 2vw, 24px);
+        line-height: 1.5;
+        font-weight: 750;
+        letter-spacing: 0.04em;
+        margin-bottom: 18px;
+      }
+      h2::after {
+        content: '';
+        height: 1px;
+        background: var(--line);
+        flex: 1;
+        margin-left: 4px;
+      }
+      h2 span[lang] {
+        font-size: 14px;
+      }
+      .num {
+        font:
+          700 14px/1.3 ui-monospace,
+          Consolas,
+          monospace;
+        letter-spacing: 0.06em;
+        color: var(--amber);
+      }
+      .grid {
+        display: grid;
+        gap: clamp(10px, 1.5vw, 18px);
+        grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+      }
+      .cast {
+        --columns: 4;
+      }
+      .icons,
+      .colors {
+        --columns: 6;
+      }
+      .marks {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      }
+      .plate {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        text-decoration: none;
+        color: inherit;
+        background: #14243d;
+        transition:
+          border-color 0.2s,
+          background-color 0.2s;
+      }
+      .plate:hover,
+      .plate:focus-visible {
+        border-color: var(--amber);
+        background-color: #1c324e;
+      }
+      .plate:focus-visible {
+        outline: 3px solid var(--mint);
+        outline-offset: 3px;
+      }
+      .stage {
+        display: grid;
+        place-items: center;
+        min-width: 0;
+        line-height: 0;
+        position: relative;
+      }
+      .stage img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .cast .stage {
+        aspect-ratio: 1;
+        padding: 7%;
+        background: radial-gradient(ellipse 70% 70% at 50% 54%, #24344d 0, transparent 95%);
+      }
+      .cast img,
+      .icons img,
+      .marks img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .cast img {
+        padding: 6%;
+      }
+      .icons img {
+        padding: 14%;
+      }
+      .cast .stage.login-art {
+        padding: 0;
+      }
+      .cast .login-art .nebuta-player {
+        display: block;
+        position: absolute;
+        inset: 6%;
+        width: 88%;
+        height: 88%;
+      }
+      .cast .login-art .nebuta-player img {
+        position: relative;
+        inset: auto;
+        padding: 0;
+      }
+      .cast .nebuta-fan {
+        display: block;
+      }
+      .music {
+        --columns: 2;
+      }
+      .track {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+        padding: clamp(15px, 2vw, 24px);
+        background: #14243d;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+      }
+      .track h3 {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0;
+        font-size: clamp(16px, 1.6vw, 20px);
+      }
+      .track time {
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        font:
+          700 15px ui-monospace,
+          Consolas,
+          monospace;
+        color: var(--amber);
+      }
+      .track p,
+      .official {
+        font-size: 14px;
+        line-height: 1.75;
+      }
+      .track p[lang],
+      .track p span[lang],
+      .official span[lang] {
+        display: block;
+        font-size: 13px;
+      }
+      .track audio {
+        display: block;
+        width: 100%;
+        height: 46px;
+        margin: 3px 0;
+        accent-color: var(--amber);
+      }
+      .track a,
+      .official a {
+        color: var(--amber);
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1px;
+      }
+      .track a:is(:focus-visible, :hover),
+      .official a:is(:focus-visible, :hover) {
+        color: var(--mint);
+      }
+      .track .credit {
+        border-top: 1px solid var(--line);
+        margin-top: auto;
+        padding-top: 12px;
+        font-size: 13px;
+      }
+      .official {
+        margin-top: 16px;
+      }
+      .jump {
+        display: inline-block;
+        color: var(--amber);
+        text-underline-offset: 4px;
+        margin-top: 4px;
+      }
+      .icons .stage {
+        aspect-ratio: 1.14;
+      }
+      .caption {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 13px 18px 15px;
+        flex-wrap: wrap;
+        line-height: 1.5;
+      }
+      .caption b {
+        font-size: 17px;
+        letter-spacing: 0.035em;
+      }
+      .caption span {
+        font-size: 13px;
+      }
+      .caption::after {
+        content: '↗';
+        margin-left: auto;
+        align-self: center;
+        color: #99b3ce;
+        font-size: 15px;
+        line-height: 1;
+      }
+      .plate:hover .caption::after {
+        color: var(--amber);
+      }
+      .icons .caption,
+      .cast .caption {
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        text-align: center;
+        padding: 0 5px 16px;
+      }
+      .icons .caption::after,
+      .cast .caption::after {
+        display: none;
+      }
+      .icons .caption b {
+        font-size: 15px;
+      }
+      .scenes .stage {
+        background: var(--night);
+      }
+      .scenes img {
+        height: auto;
+        max-height: clamp(180px, 31vw, 400px);
+      }
+      .marks .stage {
+        height: clamp(116px, 16vw, 190px);
+      }
+      .marks img {
+        padding: 16px 7%;
+      }
+      .colors {
+        gap: 12px;
+      }
+      .swatch {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .swatch::before {
+        content: '';
+        background: var(--paint);
+        display: block;
+        height: clamp(52px, 6vw, 78px);
+        border-bottom: 1px solid var(--line);
+      }
+      .swatch > div {
+        padding: 11px 12px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 8px;
+        align-items: baseline;
+        font-size: 14px;
+      }
+      .swatch span {
+        font-size: 12px;
+      }
+      code {
+        display: block;
+        width: 100%;
+        font:
+          14px/1.45 ui-monospace,
+          Consolas,
+          monospace;
+        color: #d0dced;
+        padding-top: 4px;
+        letter-spacing: 0.035em;
+      }
+      @media (max-width: 940px) {
+        .icons,
+        .colors {
+          --columns: 3;
+        }
+        .icons img {
+          padding: 11%;
+        }
+        .icons .stage {
+          aspect-ratio: 1.9;
+        }
+        .cast .caption b {
+          font-size: 15px;
+        }
+        .cast .caption span {
+          font-size: 12px;
+        }
+        h1 {
+          display: grid;
+          gap: 6px;
+        }
+        .note {
+          font-size: 13px;
+        }
+        .note span {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 660px) {
+        .music {
+          --columns: 1;
+        }
+        .wrap {
+          width: 92%;
+        }
+        .mast {
+          align-items: start;
+          flex-direction: column;
+          padding: 24px 0;
+          gap: 14px;
+        }
+        h1 {
+          font-size: clamp(23px, 6.7vw, 34px);
+          margin-top: 14px;
+        }
+        .note {
+          align-self: auto;
+          text-align: left;
+        }
+        .note span {
+          display: inline;
+          margin-left: 8px;
+        }
+        .note::before {
+          display: none;
+        }
+        h2 {
+          gap: 9px;
+          margin-bottom: 13px;
+        }
+        .num {
+          font-size: 12px;
+        }
+        h2 span[lang] {
+          font-size: 12px;
+        }
+        .cast {
+          --columns: 2;
+        }
+        .icons .stage {
+          aspect-ratio: 1.12;
+        }
+        .icons img {
+          padding: 12%;
+        }
+        .plate {
+          border-radius: 14px;
+        }
+        .icons .caption b {
+          font-size: clamp(11px, 3.1vw, 14px);
+        }
+        .icons .caption span {
+          font-size: 11px;
+        }
+        .caption {
+          gap: 3px 9px;
+          padding: 11px 13px;
+        }
+        .caption b {
+          font-size: 15px;
+        }
+        .caption span {
+          font-size: 12px;
+        }
+        .marks {
+          grid-template-columns: 2fr 3fr;
+        }
+        .marks .caption {
+          flex-direction: column;
+          align-items: center;
+        }
+        .marks .caption::after {
+          display: none;
+        }
+        .colors {
+          gap: 8px;
+        }
+        .swatch > div {
+          padding: 9px 8px;
+          gap: 0 5px;
+        }
+        .swatch b {
+          font-size: 13px;
+        }
+        .swatch span {
+          font-size: 11px;
+        }
+        code {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 360px) {
+        .icons,
+        .colors {
+          --columns: 2;
+        }
+        .note span {
+          display: block;
+          margin-left: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .plate {
+          transition: none;
+        }
+      }
+      .new-art {
+        --columns: 3;
+        margin-bottom: 18px;
+      }
+      .new-art img {
+        aspect-ratio: 1;
+        object-fit: cover;
+      }
+      .new-art .caption {
+        padding-inline: 12px;
+      }
+      .new-art .caption:after {
+        display: none;
+      }
+      @media (max-width: 680px) {
+        .new-art .caption {
+          display: grid;
+          text-align: center;
+          padding: 8px 3px;
+        }
+        .new-art .caption b {
+          font-size: 12px;
+        }
+        .new-art .caption span {
+          font-size: 11px;
+        }
+      }
+
+      .shelf {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .shelf button {
+        padding: 9px 14px;
+        min-height: 40px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        color: #dbebfb;
+        border: 1px solid #415a79;
+        background: #152641;
+        border-radius: 10px;
+      }
+      .shelf button span {
+        margin-left: 5px;
+        font-size: 12px;
+      }
+      .shelf button[aria-pressed='true'] {
+        background: #ffbf74;
+        color: #311e10;
+        border-color: #ffc888;
+      }
+      .shelf button[aria-pressed='true'] span {
+        color: #503521;
+      }
+      .shelf button:hover {
+        border-color: #ffbf74;
+      }
+      figure {
+        margin: 18px 0 0;
+        display: grid;
+        place-items: center;
+        background: #060d1c;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      #screen-shot {
+        display: block;
+        width: 100%;
+        max-height: 82vh;
+        object-fit: contain;
+      }
+      dialog {
+        padding: 12px;
+        background: #101c31;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        width: min(1024px, 94vw);
+        text-align: center;
+      }
+      dialog::backdrop {
+        background: #020710cf;
+      }
+      dialog img {
+        max-height: 77vh;
+        max-width: 100%;
+        display: block;
+        margin: 0 auto;
+        object-fit: contain;
+      }
+      dialog button {
+        background: #1c3151;
+        color: #fff;
+        border: 1px solid #466184;
+        border-radius: 10px;
+        padding: 10px 18px;
+        margin-top: 12px;
+        cursor: pointer;
+      }
+
+      #lantern-demo {
+        display: grid;
+        grid-template-columns: 42% minmax(0, 1fr);
+        gap: 20px;
+        margin-top: 25px;
+      }
+      .trial {
+        display: flex;
+        flex-direction: column;
+        background: #142039 url('art/washi.svg');
+        border: 1px solid #485472;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      .trial-art {
+        flex: 1;
+        position: relative;
+        background:
+          linear-gradient(90deg, #08132d55, transparent),
+          var(--float) center/cover;
+        min-height: 180px;
+      }
+      .trial-art .complete-medal {
+        position: absolute;
+        left: 7%;
+        bottom: 5%;
+        width: min(34%, 184px);
+        aspect-ratio: 1;
+      }
+      #lantern-demo:not(.finale) .complete-medal {
+        background: url('art/light-welcome.webp') center/contain no-repeat;
+      }
+      .trial-control {
+        padding: 20px 24px;
+      }
+      .trial-control label,
+      .trial-control nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .trial-control label {
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      #trial-count {
+        color: var(--amber);
+      }
+      .trial-control input {
+        width: 100%;
+        accent-color: var(--amber);
+        cursor: pointer;
+        margin: 12px 0 16px;
+        height: 24px;
+      }
+      .trial-control button {
+        background: #1b334f;
+        border: 1px solid #456079;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #f3e9d2;
+        padding: 12px 10px;
+        border-radius: 11px;
+        flex: auto;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      .trial-control button:hover {
+        border-color: var(--amber);
+      }
+      .trial-control button:disabled {
+        opacity: 0.55;
+      }
+      #show-dance {
+        background: linear-gradient(#ffcf85, #efa859);
+        border-color: #ffca7b;
+        color: #341f12;
+        font-weight: 800;
+        box-shadow: 0 3px #a85426;
+      }
+      @media (max-width: 740px) {
+        #lantern-demo {
+          grid-template-columns: 1fr;
+          gap: 12px;
+          margin-top: 15px;
+        }
+        .trial-control {
+          padding: 12px;
+        }
+        .trial-control button {
+          padding: 8px 5px;
+          font-size: 12px;
+        }
+        .trial-art {
+          min-height: 142px;
+        }
+        .trial-control nav {
+          gap: 5px;
+        }
+        .trial-control input {
+          margin: 6px 0 10px;
+        }
+      }
+
+      .music {
+        --columns: 1;
+      }
+      header {
+        overflow: visible;
+        z-index: 4;
+      }
+      header::after {
+        right: 0;
+        bottom: 0;
+      }
+      .gallery-bar {
+        display: grid;
+        justify-items: end;
+        gap: 6px;
+      }
+      .gallery-bar .jump {
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .gallery-bar button {
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .sound-dock button svg {
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      @media (max-width: 660px) {
+        .gallery-bar {
+          display: flex;
+          width: 100%;
+          align-items: center;
+          flex-direction: row-reverse;
+          justify-content: space-between;
+        }
+        .gallery-bar #track-menu {
+          top: 76px;
+        }
+      }
+      .new-art {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap mast">
+        <div>
+          <a class="id" style="color: inherit; text-decoration: none" href="/"
+            ><img src="art/mark.svg" alt="" />Aomiyalingo · ホーム</a
+          >
+          <h1>灯りのものがたり<span lang="zh-Hans">青森睡魔祭 · 灯火物语</span></h1>
+        </div>
+        <div class="gallery-bar">
+          <div id="gallery-sound"></div>
+          <a class="jump" href="#music">笛・太鼓・鉦　<span id="gallery-time">5:36</span> ↓</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="lantern-demo" data-float="0" aria-label="灯りの道">
+        <div id="trial-path" class="parade"></div>
+        <div class="trial">
+          <div class="trial-art"><span class="complete-medal" aria-hidden="true"></span></div>
+          <div class="trial-control">
+            <label for="lamps"
+              >レッスン <span lang="zh-Hans">拖动预览点灯进度</span
+              ><output id="trial-count" for="lamps"></output
+            ></label>
+            <input id="lamps" type="range" min="0" max="11" value="4" />
+            <nav>
+              <button id="add-light">一つ灯す · 点一盏</button
+              ><button id="float-cycle">次の山車 · 换灯车</button
+              ><button id="show-dance">全点灯 · 看通关</button>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="cast">
+        <h2 id="cast">
+          <span class="num">01</span>ねぶたの精<span lang="zh-Hans">小睡魔灯灵</span>
+        </h2>
+        <div class="grid cast">
+          <a
+            class="plate"
+            href="art/light-welcome.webp"
+            title="ようこそ · 欢迎"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage login-art"
+              ><span class="nebuta-player"><img src="art/light-welcome.webp" alt="ようこそ" /></span
+            ></span>
+            <span class="caption"><b>ようこそ</b><span lang="zh-Hans">欢迎</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/light-cheer.webp"
+            title="やったね！ · 答对啦"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/light-cheer.webp" alt="やったね！" /></span>
+            <span class="caption"><b>やったね！</b><span lang="zh-Hans">答对啦</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/light-think.webp"
+            title="考え中 · 思考中"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/light-think.webp" alt="考え中" /></span>
+            <span class="caption"><b>考え中</b><span lang="zh-Hans">思考中</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/light-encourage.webp"
+            title="もう一度 · 再试一次"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/light-encourage.webp" alt="もう一度" /></span>
+            <span class="caption"><b>もう一度</b><span lang="zh-Hans">再试一次</span></span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="icons">
+        <h2 id="icons">
+          <span class="num">02</span>お祭りの小物<span lang="zh-Hans">祭典与课堂</span>
+        </h2>
+        <div class="grid new-art">
+          <a class="plate" href="art/book.webp" target="_blank" rel="noopener"
+            ><span class="stage"><img src="art/book.webp" alt="単語練習" /></span
+            ><span class="caption"><b>単語練習</b><span lang="zh-Hans">单词练习</span></span></a
+          ><a class="plate" href="art/drum.webp" target="_blank" rel="noopener"
+            ><span class="stage"><img src="art/drum.webp" alt="単語レース" /></span
+            ><span class="caption"><b>単語レース</b><span lang="zh-Hans">单词竞赛</span></span></a
+          >
+        </div>
+        <div class="grid icons">
+          <a
+            class="plate"
+            href="art/icons/kingyo.svg"
+            title="金魚ねぶた · 金鱼睡魔"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/icons/kingyo.svg" alt="金魚ねぶた" /></span>
+            <span class="caption"><b>金魚ねぶた</b><span lang="zh-Hans">金鱼睡魔</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/icons/fan.svg"
+            title="うちわ · 团扇"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/icons/fan.svg" alt="うちわ" /></span>
+            <span class="caption"><b>うちわ</b><span lang="zh-Hans">团扇</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/icons/taiko.svg"
+            title="太鼓 · 太鼓"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/icons/taiko.svg" alt="太鼓" /></span>
+            <span class="caption"><b>太鼓</b><span lang="zh-Hans">太鼓</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/icons/lantern.svg"
+            title="提灯 · 提灯"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/icons/lantern.svg" alt="提灯" /></span>
+            <span class="caption"><b>提灯</b><span lang="zh-Hans">提灯</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/icons/book.svg"
+            title="教科書 · 课本"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/icons/book.svg" alt="教科書" /></span>
+            <span class="caption"><b>教科書</b><span lang="zh-Hans">课本</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/icons/trophy.svg"
+            title="トロフィー · 奖杯"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/icons/trophy.svg" alt="トロフィー" /></span>
+            <span class="caption"><b>トロフィー</b><span lang="zh-Hans">奖杯</span></span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="scenes">
+        <h2 id="scenes">
+          <span class="num">03</span>青森の夜景<span lang="zh-Hans">青森夜景</span>
+        </h2>
+        <div class="grid scenes">
+          <a class="plate" href="art/summer.webp" target="_blank" rel="noopener"
+            ><span class="stage"><img src="art/summer.webp" alt="跳人とねぶた" /></span
+            ><span class="caption"
+              ><b>跳人とねぶた</b><span lang="zh-Hans">跳人与灯车</span></span
+            ></a
+          >
+          <a class="plate" href="art/dragon.webp" target="_blank" rel="noopener"
+            ><span class="stage"><img src="art/dragon.webp" alt="龍のねぶた" /></span
+            ><span class="caption"
+              ><b>龍のねぶた</b><span lang="zh-Hans">青森湾的龙灯</span></span
+            ></a
+          >
+          <a class="plate" href="art/kingyo.webp" target="_blank" rel="noopener"
+            ><span class="stage"><img src="art/kingyo.webp" alt="金魚" /></span
+            ><span class="caption"><b>金魚のねぶた</b><span lang="zh-Hans">金鱼灯车</span></span></a
+          >
+          <a class="plate" href="art/tiger.webp" target="_blank" rel="noopener"
+            ><span class="stage"><img src="art/tiger.webp" alt="白虎" /></span
+            ><span class="caption"><b>白虎のねぶた</b><span lang="zh-Hans">白虎灯车</span></span></a
+          >
+          <a class="plate" href="art/phoenix.webp" target="_blank" rel="noopener"
+            ><span class="stage"><img src="art/phoenix.webp" alt="鳳凰" /></span
+            ><span class="caption"><b>鳳凰のねぶた</b><span lang="zh-Hans">凤凰灯车</span></span></a
+          >
+          <a
+            class="plate"
+            href="art/harbor.webp"
+            title="夜の青森港 · 夜色中的青森港"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/harbor.webp" alt="夜の青森港" /></span>
+            <span class="caption"><b>夜の青森港</b><span lang="zh-Hans">夜色中的青森港</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/race-parade.svg"
+            title="ねぶたの行列 · 睡魔灯车巡游"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/race-parade.svg" alt="ねぶたの行列" /></span>
+            <span class="caption"><b>ねぶたの行列</b><span lang="zh-Hans">睡魔灯车巡游</span></span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="marks">
+        <h2 id="marks">
+          <span class="num">04</span>しるしと模様<span lang="zh-Hans">徽记与纹样</span>
+        </h2>
+        <div class="grid marks">
+          <a
+            class="plate"
+            href="art/mark.svg"
+            title="シンボル · 品牌徽记"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/mark.svg" alt="シンボル" /></span>
+            <span class="caption"><b>シンボル</b><span lang="zh-Hans">品牌徽记</span></span>
+          </a>
+          <a
+            class="plate"
+            href="art/waves.svg"
+            title="青海波 · 青海波纹"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="stage"><img src="art/waves.svg" alt="青海波" /></span>
+            <span class="caption"><b>青海波</b><span lang="zh-Hans">青海波纹</span></span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="colors">
+        <h2 id="colors"><span class="num">05</span>色見本<span lang="zh-Hans">主题配色</span></h2>
+        <div class="grid colors">
+          <div class="swatch" style="--paint: #080e20">
+            <div><b>夜空</b><span lang="zh-Hans">夜空</span><code>#080E20</code></div>
+          </div>
+          <div class="swatch" style="--paint: #142039">
+            <div><b>藍色</b><span lang="zh-Hans">靛蓝</span><code>#142039</code></div>
+          </div>
+          <div class="swatch" style="--paint: #f3e9d2">
+            <div><b>和紙</b><span lang="zh-Hans">和纸</span><code>#F3E9D2</code></div>
+          </div>
+          <div class="swatch" style="--paint: #f4b968">
+            <div><b>灯り</b><span lang="zh-Hans">灯火</span><code>#F4B968</code></div>
+          </div>
+          <div class="swatch" style="--paint: #d94b36">
+            <div><b>朱色</b><span lang="zh-Hans">朱红</span><code>#D94B36</code></div>
+          </div>
+          <div class="swatch" style="--paint: #61c6a1">
+            <div><b>薄荷</b><span lang="zh-Hans">薄荷绿</span><code>#61C6A1</code></div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="music">
+        <h2 id="music">
+          <span class="num">06</span>ねぶた囃子<span lang="zh-Hans">祭典音乐试听</span>
+        </h2>
+        <div class="grid music">
+          <article class="track">
+            <h3 id="shw">SHW「ねぶた囃子風」<time datetime="PT5M36S">5:36</time></h3>
+            <p>
+              笛・太鼓・鉦のリズムを楽しむ一曲。<span lang="zh-Hans"
+                >由笛声、太鼓与手锣交织而成的祭典风配乐。</span
+              >
+            </p>
+            <p>
+              笛・太鼓・鉦　↻<span lang="zh-Hans"
+                >首次点击后循环播放。右上角可暂停或调整音量。</span
+              >
+            </p>
+            <p class="credit">
+              <a href="https://shw.in/sozai/" target="_blank" rel="noopener"
+                >SHW 音楽素材 · 音乐来源 ↗</a
+              >　<a href="https://shw.in/guide/" target="_blank" rel="noopener"
+                >利用案内 · 使用说明 ↗</a
+              >
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+    <dialog>
+      <img alt="" />
+      <form method="dialog"><button>閉じる · 关闭</button></form>
+    </dialog>
+    <script>
+      const modal = document.querySelector('dialog');
+      for (const link of document.querySelectorAll('a.plate')) {
+        link.onclick = (e) => {
+          e.preventDefault();
+          const detail = modal.querySelector('img');
+          detail.src = link.href;
+          detail.alt = link.querySelector('img').alt;
+          modal.showModal();
+        };
+      }
+      const mascot = document.querySelector('.nebuta-player');
+      const welcome = mascot.closest('a');
+      function greet() {
+        if (mascot.classList.contains('greeting')) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        mascot.classList.add('greeting');
+        mascot.querySelector('img').src = 'art/light-cheer.webp';
+        setTimeout(() => {
+          mascot.classList.remove('greeting');
+          mascot.querySelector('img').src = 'art/light-welcome.webp';
+        }, 1000);
+      }
+      welcome.addEventListener('pointerenter', greet);
+      welcome.addEventListener('focus', greet);
+    </script>
+    <script src="/nebuta.js"></script>
+    <script src="/festival-music.js"></script>
+  </body>
+</html>

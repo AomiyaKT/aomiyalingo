@@ -1,6 +1,23 @@
+function trackVoice(player, owner) {
+  if (!window.aomiVoiceActivity) return;
+  recordedPlaybackOwners.get(player)?.finish?.();
+  const finish = () => {
+    if (!owner.finish) return;
+    owner.finish = null;
+    for (const event of ['pause', 'ended', 'error']) player.removeEventListener(event, stop);
+    window.aomiVoiceActivity(owner, false);
+  };
+  const stop = () => {
+    if (player.paused || player.ended) finish();
+  };
+  owner.finish = finish;
+  for (const event of ['pause', 'ended', 'error']) player.addEventListener(event, stop);
+  window.aomiVoiceActivity(owner, true);
+}
 const recordedPlaybackOwners = new WeakMap();
 function playWordAudio(player, word, volume = 1, rate = 1) {
   const owner = {};
+  trackVoice(player, owner);
   recordedPlaybackOwners.set(player, owner);
   player.pause();
   window.speechSynthesis?.cancel();
@@ -10,21 +27,27 @@ function playWordAudio(player, word, volume = 1, rate = 1) {
     player.volume = volume;
     player.playbackRate = rate;
     const attemptedURL = player.src;
-    return player.play().catch((error) => {
-      if (
-        error?.name !== 'NotSupportedError' ||
-        recordedPlaybackOwners.get(player) !== owner ||
-        player.src !== attemptedURL ||
-        !window.aomiAudioPreparation?.rejectPlayback?.(src, attemptedURL)
-      )
+    return player
+      .play()
+      .catch((error) => {
+        if (
+          error?.name !== 'NotSupportedError' ||
+          recordedPlaybackOwners.get(player) !== owner ||
+          player.src !== attemptedURL ||
+          !window.aomiAudioPreparation?.rejectPlayback?.(src, attemptedURL)
+        )
+          throw error;
+        // Preserve a later explicit pause. The next tap still uses the fallback.
+        if (player.paused) throw error;
+        player.src = src;
+        player.volume = volume;
+        player.playbackRate = rate;
+        return player.play();
+      })
+      .catch((error) => {
+        owner.finish?.();
         throw error;
-      // Preserve a later explicit pause. The next tap still uses the fallback.
-      if (player.paused) throw error;
-      player.src = src;
-      player.volume = volume;
-      player.playbackRate = rate;
-      return player.play();
-    });
+      });
   }
   return new Promise((resolve, reject) => {
     if (!window.speechSynthesis) return reject(Error('音声に対応していません。'));
@@ -37,5 +60,5 @@ function playWordAudio(player, word, volume = 1, rate = 1) {
     utterance.onend = resolve;
     utterance.onerror = reject;
     speechSynthesis.speak(utterance);
-  });
+  }).finally(() => owner.finish?.());
 }

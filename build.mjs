@@ -1,3 +1,4 @@
+import { shade } from './scripts/nebuta-palette.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -40,6 +41,8 @@ function walk(dir) {
     if (entry.isDirectory()) walk(file);
     else {
       const key = '/' + path.relative('public', file).replaceAll('\\', '/');
+      if (key.startsWith('/assets/coast/') && key.endsWith('.webp')) continue;
+      if (key === '/assets/teacher-lobby.m4a') continue; // Retired recording, replaced by the score.
       assets[key] = assetRecord(
         mime[path.extname(file)] || 'application/octet-stream',
         fs.readFileSync(file),
@@ -48,26 +51,38 @@ function walk(dir) {
   }
 }
 walk('public');
+const festivalCSS = (
+  await build({
+    entryPoints: ['public/nebuta/theme.css'],
+    bundle: true,
+    minify: true,
+    external: ['/art/*'],
+    write: false,
+    legalComments: 'none',
+    target: ['chrome110', 'safari16'],
+  })
+).outputFiles[0].text;
 // Resolve CSS layers at build time: one cacheable stylesheet per screen surface.
 for (const surface of ['home', 'teacher', 'race', 'student', 'editor']) {
   const css = await build({
     entryPoints: ['public/ui/' + surface + '.css'],
     bundle: true,
     minify: true,
-    external: ['/assets/*'],
+    external: ['/assets/*', '/art/*'],
     write: false,
     legalComments: 'none',
     target: ['chrome110', 'safari16'],
   });
   assets['/ui/' + surface + '.css'] = assetRecord(
     mime['.css'],
-    Buffer.from(css.outputFiles[0].contents),
+    Buffer.from(shade(css.outputFiles[0].text) + '\n' + festivalCSS),
   );
 }
 // Development sources use ESM modules; HTML entry points receive bundled IIFEs.
 for (const entryPoint of [
   'race',
   'network-entry',
+  'teacher-home',
   'settings',
   'feedback-effects',
   'course',
@@ -99,7 +114,17 @@ for (const [key, asset] of Object.entries(assets)) {
   if (!key.endsWith('.html')) continue;
   assets[key] = assetRecord(
     mime['.html'],
-    Buffer.from(versionAssetLinks(Buffer.from(asset.data, 'base64').toString('utf8'), assets)),
+    Buffer.from(
+      versionAssetLinks(
+        Buffer.from(asset.data, 'base64')
+          .toString('utf8')
+          .replace(
+            '<!-- classroom-icons -->',
+            fs.readFileSync('public/assets/coast/icons.svg', 'utf8'),
+          ),
+        assets,
+      ),
+    ),
   );
 }
 const vocabulary = fs

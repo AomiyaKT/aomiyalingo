@@ -2,6 +2,11 @@
 
 **English** | [日本語](CHANGELOG.ja.md)
 
+## Release 99 - 2026-12-18
+
+- Nebuta Night brings new artwork to Vocabulary Practice and Word Race. Choose **Use previous setup** to review the last lesson before opening a new room. Choose **Project on screen** to show the join QR code and class progress.
+- Teacher screens play SHW festival music at a lower volume during spoken prompts. Updated the Japanese and English teacher guides and the starter ZIP.
+
 ## Release 98 - 2026-12-04
 
 - Save reusable class rosters and approve individual join requests while admission is closed. In Word Race, teachers can schedule late arrivals for the next course.

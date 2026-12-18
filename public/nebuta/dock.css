@@ -1,0 +1,192 @@
+.sound-dock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  z-index: 23;
+  margin-left: auto;
+  flex: none;
+}
+.sound-dock + .art-link {
+  margin-left: 6px;
+}
+.sound-dock > button {
+  border-width: 1px;
+  min-height: 40px;
+  height: 40px;
+  gap: 7px;
+  box-shadow: none;
+  font-weight: 700;
+  font-size: 14px;
+  color: #e9dbc2;
+  background: #17293f;
+}
+.sound-dock .sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  width: max-content;
+  min-width: max-content;
+  flex: none;
+  border-radius: 12px 0 0 12px;
+  padding: 6px 11px;
+}
+.sound-dock .sound-toggle span {
+  display: inline-block;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.sound-dock .sound-toggle svg {
+  flex: none;
+}
+.sound-toggle[aria-pressed='true'] {
+  color: #ffd181;
+  background: #3a3026;
+  border-color: #826440;
+}
+.sound-dock .track-choose {
+  min-width: 31px;
+  padding: 5px 7px;
+  border-radius: 0 12px 12px 0;
+  border-left: 0;
+}
+.sound-dock button svg {
+  width: 19px;
+  height: 19px;
+}
+.sound-dock .track-choose svg {
+  width: 16px;
+  height: 16px;
+}
+#track-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(305px, 92vw);
+  border-radius: 16px;
+  padding: 16px;
+  background: #14263e;
+  border: 1px solid #425775;
+  box-shadow: 0 12px 28px #030c1ca1;
+  line-height: 1.6;
+  font-size: 14px;
+  text-align: left;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: normal;
+}
+#track-menu b {
+  display: block;
+  font-size: 18px;
+  color: #f6e6cb;
+  margin-bottom: 10px;
+}
+#track-menu button {
+  width: 100%;
+  margin: 0 0 8px;
+  min-height: 44px;
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid #40526b;
+  box-shadow: none;
+}
+#track-menu button[aria-pressed='true'] {
+  border-color: #c98d48;
+  color: #ffd184;
+  background: #392f29;
+}
+#track-menu label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0 9px;
+}
+#track-menu label span {
+  flex: none;
+}
+#track-menu input {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+#track-menu small {
+  display: block;
+  color: #bac6d7;
+  border-top: 1px solid #36485e;
+  padding: 9px 0;
+  line-height: 1.6;
+  font-size: 12px;
+}
+#track-menu a {
+  color: #acd8ef;
+  text-underline-offset: 3px;
+}
+#track-menu > a {
+  display: block;
+  font-size: 13px;
+}
+#track-menu > a + a {
+  margin-top: 9px;
+}
+@media (max-width: 850px) {
+  .sound-dock .sound-toggle span {
+    display: none;
+  }
+  .sound-dock .sound-toggle {
+    padding: 7px;
+  }
+  .sound-dock .track-choose {
+    padding: 4px;
+    min-width: 25px;
+  }
+  .sound-dock + .art-link {
+    margin-left: 0;
+  }
+  #track-menu {
+    position: fixed;
+    inset: calc(var(--header) + 6px) 12px auto auto;
+    max-height: calc(100dvh - var(--header) - 22px);
+    overflow: auto;
+  }
+}
+.sound-dock #track-menu .track-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  margin-bottom: 9px;
+  border: 1px solid #bf8448;
+  color: #ffd184;
+  background: #392f29;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.sound-dock #track-menu .track-time {
+  white-space: nowrap;
+}
+.sound-dock #track-menu small {
+  padding-bottom: 0;
+}
+.sound-dock button svg {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sound-dock #track-menu .track-line span {
+  color: #ffd184;
+}
+.sound-dock .track-choose {
+  color: #ffe8be;
+  background: #15283f;
+  border: 1px solid #456384;
+}
+.sound-dock #track-menu {
+  z-index: 120;
+  max-width: calc(100vw - 26px);
+}
+.sound-dock .track-line {
+  font-size: 14px;
+}

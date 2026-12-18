@@ -1,6 +1,7 @@
+import { repeatRequested } from '../shared/lesson-setup.js';
 // Reset starts a new setup flow. Stored results are never deleted or overwritten.
 export function createRaceReset({ getData, isBusy, confirm, endRace, onPrepare, onReturn }) {
-  let preparing = false;
+  let preparing = repeatRequested();
   function prepare(result = getData()) {
     preparing = true;
     onPrepare(result);

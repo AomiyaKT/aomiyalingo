@@ -1,3 +1,4 @@
+import { selectSavedRoster, lastLesson } from './lesson-setup.js';
 import { translateUI } from './i18n.js';
 
 export function createTeacherAdmissions({ setup, panel, mode, request, onRestore, refreshRoom }) {
@@ -12,6 +13,8 @@ export function createTeacherAdmissions({ setup, panel, mode, request, onRestore
   const list = panel.querySelector('[data-admission-list]');
   const status = panel.querySelector('[role=status]');
   const summary = panel.querySelector('summary');
+  let previous = lastLesson(mode)?.rosterId;
+  if (previous) select.setCustomValidity('名簿を読み込んでいます');
   let rosters = [];
   let room = null;
   let loading = false;
@@ -47,6 +50,12 @@ export function createTeacherAdmissions({ setup, panel, mode, request, onRestore
     try {
       rosters = (await pending).rosters;
       selectRosters(select.value);
+      if (previous) {
+        select.setCustomValidity('');
+        selectSavedRoster(select, previous);
+        previous = null;
+        editSelection();
+      }
       loaded = true;
       setupStatus.textContent = '';
     } catch (error) {
@@ -73,6 +82,7 @@ export function createTeacherAdmissions({ setup, panel, mode, request, onRestore
       });
       rosters = [...rosters.filter((item) => item.id !== roster.id), roster];
       selectRosters(roster.id);
+      select.setCustomValidity('');
       editSelection();
       setupStatus.textContent = '名簿を保存しました。';
     } catch (error) {

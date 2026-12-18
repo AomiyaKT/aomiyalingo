@@ -1,3 +1,4 @@
+import { installProjection } from '../shared/lesson-setup.js';
 import { createRaceRecords } from './records.js';
 import { setTextIfChanged } from '../shared/dom.js';
 import { translateUI } from '../shared/i18n.js';
@@ -20,6 +21,11 @@ export function createTeacherRaceView({
   drawTeam,
   drawWall,
 }) {
+  const project = installProjection('race', {
+    before: q('#race-student-link'),
+    image: q('#race-qr-image'),
+    panels: [q('.team-goal')],
+  });
   const drawRecords = createRaceRecords(q('#race-private-records'));
   let trashSignature = null,
     shellSignature = null,
@@ -52,7 +58,16 @@ export function createTeacherRaceView({
     const state = r?.status || 'setup';
     if (document.body.dataset.teacherRaceState !== state)
       document.body.dataset.teacherRaceState = state;
-    const music = r ? { id: r.id, status: r.status, startsIn: r.startsIn } : null;
+    const music = r
+      ? {
+          id: r.id,
+          status: r.status,
+          startsIn: r.startsIn,
+          station: r.station,
+          stations: r.stations,
+          sprint: r.status === 'running' && r.remaining != null && r.remaining <= 10000,
+        }
+      : null;
     const musicKey = JSON.stringify(music);
     if (musicKey !== musicSignature) {
       musicSignature = musicKey;
@@ -130,7 +145,9 @@ export function createTeacherRaceView({
           : '全員の回答と時計を一時停止します。';
       const endCourse = q('#race-end-station');
       endCourse.hidden = !(
-        r && (r.station || 0) + 1 < r.stations && ['running', 'paused'].includes(r.status)
+        r &&
+        (r.station || 0) + 1 < r.stations &&
+        ['running', 'paused'].includes(r.status)
       );
       endCourse.dataset.help = '回答を締め切り、ここまでの成績でこのコースを集計します。';
       q('#race-end').dataset.help = '受付と回答を停止します。ここまでの成績は保存されます。';
@@ -139,6 +156,24 @@ export function createTeacherRaceView({
       q('#race-join-toggle').dataset.help = r?.accepting
         ? '新しい参加だけを止めます。参加済みの生徒は続けられます。'
         : '新しい生徒がQRから参加できるようにします。';
+      const ready = players.filter((p) => p.prepared).length;
+      project(
+        r
+          ? {
+              id: r.id,
+              count: players.length,
+              accepting: r.accepting && !r.joinLocked && r.status !== 'finished',
+              status: statusName[r.status],
+              detail: '準備完了 ' + ready + '人',
+              action: !q('#race-start').hidden
+                ? 'race-start'
+                : !q('#race-pause').hidden
+                  ? 'race-pause'
+                  : null,
+              blocked: isBusy() || (r.status === 'lobby' && ready !== players.length),
+            }
+          : null,
+      );
       q('#race-end').hidden = !r || r.status === 'finished';
       q('#race-join-status').textContent =
         r?.joinLocked && r.status !== 'finished'
@@ -162,7 +197,8 @@ export function createTeacherRaceView({
       for (const button of q('.race-controls').querySelectorAll('button')) {
         button.disabled = isBusy() || (button.id === 'race-start' && !players.length);
       }
-      for (const id of ['#race-join-toggle','#race-reset','#delete-race']) q(id).disabled=isBusy();
+      for (const id of ['#race-join-toggle', '#race-reset', '#delete-race'])
+        q(id).disabled = isBusy();
       history.disabled = isBusy() || !teacherViewState.races.length;
       q('#race-player-count').replaceChildren(
         ...(r?.status === 'lobby'

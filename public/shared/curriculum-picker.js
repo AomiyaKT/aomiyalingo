@@ -50,7 +50,7 @@ export function mountCurriculumPicker(select, { restore = true } = {}) {
   const icon = make('span', 'curriculum-book-icon');
   icon.setAttribute('aria-hidden', 'true');
   icon.innerHTML =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z"/><path d="M12 6v14M6 8h3M6 11h3M15 8h3M15 11h3"/></svg>';
+    '<svg class="coast-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg>';
   const bookText = make('div', 'curriculum-book-text');
   const caption = make('span', 'curriculum-caption', '教材');
   const title = make('strong', 'curriculum-book-title', 'Blue Sky');

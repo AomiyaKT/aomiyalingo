@@ -1,3 +1,4 @@
+import { rememberLesson, lastLesson } from '../shared/lesson-setup.js';
 import { createRaceReset } from './reset.js';
 import { recordSyncQuery, restoreRaceRecords } from '../shared/race-record-sync.js';
 import { curriculumSelection, curriculumProfile, curriculumValue } from '../shared/curriculum.js';
@@ -19,6 +20,11 @@ export function createTeacherRaceController({
   events = window,
 }) {
   const materialPicker = mountCurriculumPicker(q('#race-grade'));
+  const previous = lastLesson('race');
+  if (previous) {
+    q('#race-grade').value = previous.material;
+    materialPicker?.sync();
+  }
   const focusMaterial = () =>
     materialPicker ? materialPicker.focus() : q('#race-grade').focus({ preventScroll: true });
   let selectedRace = null,
@@ -227,7 +233,8 @@ export function createTeacherRaceController({
     selectedRace = q('#race-history').value;
     poll();
   };
-  q('#race-title').value = curriculumSelection(q('#race-grade').value).label + ' · 単語レース';
+  q('#race-title').value =
+    previous?.title || curriculumSelection(q('#race-grade').value).label + ' · 単語レース';
   q('#race-grade').onchange = () => showRaceGrade();
   q('#race-login').onsubmit = async (e) => {
     e.preventDefault();
@@ -261,7 +268,7 @@ export function createTeacherRaceController({
     lifecycle.epoch++;
     q('#create-race').inert = true;
     try {
-      const created = await api('/api/teacher/race/create', {
+      const payload = {
         grade: curriculumSelection(q('#race-grade').value).grade,
         unit: curriculumSelection(q('#race-grade').value).unit,
         title: q('#race-title').value,
@@ -270,7 +277,9 @@ export function createTeacherRaceController({
         format: raceGradeRoot
           ? curriculumProfile(raceGradeRoot, q('#race-grade').value).race.format || 'adaptive-four'
           : 'adaptive-four',
-      });
+      };
+      const created = await api('/api/teacher/race/create', payload);
+      rememberLesson('race', payload);
       selectedRace = null;
       const next = await api('/api/teacher/race/board?race=' + encodeURIComponent(created.raceId));
       teacherReset.complete();

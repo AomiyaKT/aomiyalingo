@@ -1,0 +1,491 @@
+/* Shared classroom palette and controls, loaded after the screen layers. */
+:root {
+  --sea-ink: #17364e;
+  --sea-muted: #496174;
+  --sea-teal: #087965;
+  --sea-blue: #146eab;
+  --sea-red: #b44233;
+  --sea-paper: #fffcf4;
+  --sea-edge: #d5e2df;
+  --sea-rise: 0 5px 0 #183e5510, 0 12px 25px #183e5509;
+  --sea-face: 'Hiragino Maru Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
+.symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.coast-icon {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.teacher-shell {
+  font-family: var(--sea-face);
+  color: var(--sea-ink);
+  background: #f6f9f6;
+}
+.teacher-shell {
+  --green-edge: #08715f;
+  --green: #07826a;
+  --green-soft: #e4f7ec;
+  --sky: #1776b3;
+  --ink: var(--sea-ink);
+  --line: var(--sea-edge);
+}
+.teacher-shell .workspace-nav a[aria-current] {
+  background: #def4eb;
+  color: #086653;
+}
+.teacher-shell .workspace-nav a {
+  white-space: normal;
+}
+.teacher-shell .workspace-nav > div > a:last-child {
+  font-size: 0.95rem;
+}
+.teacher-home {
+  --rail-space: 0px;
+  min-height: 100dvh;
+  background: linear-gradient(160deg, #f0f9f5, #fffcf3 82%);
+}
+.teacher-home > .workspace-nav {
+  display: none;
+}
+.teacher-home > .app-header {
+  background: #ffffffed;
+  box-shadow: 0 1px 0 #14486114;
+  padding: 0 max(4vw, calc((100% - 1160px) / 2));
+  height: 70px;
+}
+.teacher-home > .app-header > .brand {
+  visibility: visible;
+  width: auto;
+  overflow: visible;
+}
+.teacher-home > .teacher-home-main {
+  max-width: 1160px;
+  margin: 0 auto;
+  width: 92%;
+  padding: clamp(16px, 3vh, 36px) 0 40px;
+}
+.teacher-home-main .teacher-access {
+  background: white;
+  border: 1px solid var(--sea-edge);
+  border-radius: 28px;
+  overflow: hidden;
+  gap: 0;
+  grid-template-columns: 1.1fr 1fr;
+  padding: 0;
+  box-shadow: var(--sea-rise);
+  margin: clamp(20px, 10vh, 130px) auto;
+}
+.login-art {
+  background:
+    linear-gradient(#ffffff05 55%, #fffee9f5),
+    url('/art/dragon.webp') 76% center/cover;
+  padding: 42px 12px 26px;
+}
+.login-art img {
+  filter: drop-shadow(0 8px 8px #183e5520);
+}
+.login-art h2 {
+  color: var(--sea-ink);
+  margin: 12px 0 0;
+  text-shadow: 0 1px 3px #fff;
+}
+.login-fields {
+  padding: clamp(24px, 4vw, 52px);
+}
+.mode-chooser {
+  max-width: 100%;
+}
+.home-unit {
+  background: #fff5dc url('/art/dragon.webp') center 58% / cover;
+  min-height: clamp(220px, 31vh, 326px);
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 1px #1c414d14;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 4%;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.home-unit:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #fff9e8ef 0%, #fff9e8c4 26%, transparent 54%);
+  z-index: -1;
+}
+.home-unit > .exercise-tag {
+  background: transparent;
+  color: var(--sea-teal);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  font-weight: 850;
+  opacity: 1;
+  padding: 0;
+  border: none;
+}
+.home-unit h1 {
+  color: var(--sea-ink);
+  font-size: clamp(30px, 3.4vw, 48px);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  margin: 4px 0;
+  line-height: 1.4;
+}
+.home-unit p {
+  color: #304f60;
+  font-weight: 650;
+  line-height: 1.65;
+  font-size: clamp(14px, 1.24vw, 17px);
+  opacity: 1;
+}
+#repeat-lesson {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: var(--sea-ink);
+  color: white;
+  text-decoration: none;
+  font-weight: 750;
+  font-size: 14px;
+  box-shadow: 0 3px 0 #082434;
+}
+#repeat-lesson small {
+  font-size: 12px;
+  color: #cff4e2;
+}
+.home-content {
+  display: block;
+  margin: clamp(18px, 3vh, 32px) 0 0;
+}
+.mode-choice-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+}
+.mode-choice-cards a {
+  --tone: var(--sea-teal);
+  --wash: #def6e7;
+  position: relative;
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: clamp(14px, 2vw, 26px);
+  background: linear-gradient(var(--wash), #fff 59%);
+  border: 1px solid color-mix(in srgb, var(--tone) 19%, white);
+  border-radius: 24px;
+  box-shadow: var(--sea-rise);
+  transition:
+    transform 0.18s,
+    border-color 0.18s;
+}
+.mode-choice-cards a:nth-child(2) {
+  --tone: var(--sea-blue);
+  --wash: #dceffd;
+}
+.mode-choice-cards a:last-child {
+  --tone: var(--sea-red);
+  --wash: #ffe8d7;
+}
+.mode-choice-cards a:hover {
+  border-color: var(--tone);
+  transform: translateY(-4px);
+}
+.coast-emblem {
+  width: 95%;
+  height: clamp(132px, 20vh, 218px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 5px #293f5012);
+}
+.mode-choice-cards strong {
+  font-size: clamp(22px, 2vw, 30px);
+  letter-spacing: 0.03em;
+  color: var(--sea-ink);
+  line-height: 1.35;
+}
+.mode-choice-cards small {
+  font-size: clamp(13px, 1.15vw, 16px);
+  font-weight: 600;
+  color: var(--sea-muted);
+  line-height: 1.7;
+  margin: 0 0 12px;
+}
+.mode-choice-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  background: var(--tone);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--tone), #001c32 32%);
+  border: 0;
+  border-radius: 14px;
+  color: white;
+  padding: 13px 18px;
+  font-size: 16px;
+  line-height: 1.3;
+  width: 100%;
+}
+.lesson-project,
+.lesson-exit {
+  font: 750 16px var(--sea-face);
+  color: white;
+  background: var(--sea-ink);
+  padding: 11px 15px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  white-space: normal;
+}
+.lesson-projection {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  border: 0;
+  margin: 0;
+  padding: 2vw;
+  background: #edf6f6;
+  color: var(--sea-ink);
+  font-family: var(--sea-face);
+  box-sizing: border-box;
+}
+.lesson-projection::backdrop {
+  background: #edf6f6;
+}
+.lesson-bar,
+.lesson-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: clamp(18px, 2.2vw, 40px);
+}
+.lesson-body {
+  display: grid;
+  gap: 3vw;
+  align-items: center;
+  min-height: calc(94dvh - 64px);
+}
+.lesson-projection.with-qr .lesson-body {
+  grid-template-columns: 1fr 1fr;
+}
+.lesson-join {
+  font-size: clamp(20px, 2.5vw, 48px);
+  text-align: center;
+}
+.lesson-join img {
+  display: block;
+  width: min(100%, 68dvh);
+  margin: 0 auto 12px;
+  border-radius: 4%;
+  background: white;
+}
+.lesson-main {
+  min-width: 0;
+}
+.lesson-info {
+  padding: 1.25vw 2vw;
+  border-radius: 24px;
+  background: white;
+  margin: 12px 0;
+  box-shadow: var(--sea-rise);
+  flex-wrap: wrap;
+}
+.lesson-info span,
+.lesson-info b {
+  display: block;
+}
+.lesson-info b {
+  font-size: clamp(48px, 6vw, 112px);
+  line-height: 1.2;
+  color: var(--sea-teal);
+}
+.lesson-info span {
+  font-size: clamp(16px, 1.6vw, 32px);
+}
+.lesson-live .team-goal {
+  display: block;
+  font-size: clamp(18px, 2vw, 34px);
+}
+.lesson-live .field {
+  max-height: 55vh;
+}
+:is(#pause-button, #race-pause, #action) {
+  border-radius: 12px;
+  font-weight: 800;
+}
+:is(#finish, #race-end, #class-state-button:not(.reopen), #race-remove-player) {
+  color: #973529;
+  background: #fff0ea;
+  border: 1px solid #f6b7a4;
+  border-radius: 12px;
+}
+@media (max-width: 820px) {
+  .teacher-home-main .teacher-access {
+    grid-template-columns: 1fr;
+    max-width: 500px;
+    margin: 10px auto;
+  }
+  .login-art {
+    display: block;
+    padding: 8px;
+  }
+  .login-art img {
+    height: 144px;
+  }
+  .login-art h2 {
+    font-size: 22px;
+    margin: 0;
+  }
+  .mode-choice-cards a {
+    padding: 12px;
+  }
+  .mode-choice-cta {
+    padding: 12px;
+    font-size: 15px;
+  }
+  .home-unit:before {
+    background: linear-gradient(90deg, #fff9e8ef, #fff9e8c4 44%, transparent 85%);
+  }
+}
+@media (max-width: 680px) {
+  .teacher-home > .app-header {
+    height: 60px;
+  }
+  .home-unit {
+    padding: 16px;
+    min-height: 188px;
+    border-radius: 18px;
+  }
+  .home-unit p {
+    max-width: 16em;
+  }
+  #repeat-lesson {
+    font-size: 13px;
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .mode-choice-cards {
+    grid-template-columns: 1fr;
+  }
+  .mode-choice-cards a {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    gap: 5px 9px;
+    text-align: left;
+    border-radius: 18px;
+    padding: 14px 12px;
+    background: linear-gradient(110deg, var(--wash), white);
+  }
+  .coast-emblem {
+    grid-row: 1/4;
+    height: 116px;
+    width: 100%;
+  }
+  .mode-choice-cards small {
+    margin: 0 0 4px;
+    font-size: 12px;
+  }
+  .mode-choice-cta {
+    padding: 8px 12px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  .lesson-projection.with-qr .lesson-body {
+    grid-template-columns: 1fr;
+  }
+  .lesson-join img {
+    width: min(84vw, 55dvh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-choice-cards a {
+    transition: none;
+  }
+  .mode-choice-cards a:hover {
+    transform: none;
+  }
+}
+
+/* Hide private content even in full-page capture, printing and overscroll. */
+html:has(.lesson-projection[open]) {
+  overflow: hidden;
+}
+body:has(.lesson-projection[open]) > :not(.lesson-projection, .symbols) {
+  visibility: hidden !important;
+}
+body:has(.lesson-projection[open]) > :not(.lesson-projection, .symbols) * {
+  visibility: hidden !important;
+}
+body:has(.lesson-projection[open]) {
+  max-height: 100dvh;
+  overflow: hidden;
+}
+.lesson-projection .lesson-live:empty {
+  display: none;
+}
+:is(.qr-panel, .race-qr-panel) .lesson-project {
+  padding: 10px;
+  background: var(--sea-ink);
+  color: white;
+  font-size: 15px;
+}
+:is(.qr-panel, .race-qr-panel) .lesson-project:hover {
+  background: var(--sea-teal);
+}
+
+.lesson-action {
+  margin-left: auto;
+  border: none;
+  border-radius: 12px;
+  font: 750 17px var(--sea-face);
+  background: var(--sea-teal);
+  color: white;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+.lesson-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (max-width: 680px) {
+  .lesson-bar {
+    flex-wrap: wrap;
+  }
+  .lesson-bar strong {
+    width: 100%;
+  }
+}
+
+@media (min-width: 681px) and (max-width: 900px) {
+  .mode-choice-cards small {
+    font-size: 12px;
+  }
+  .mode-choice-cards .coast-emblem {
+    height: 170px;
+  }
+}

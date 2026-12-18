@@ -27,12 +27,14 @@ Aomiyalingo is a Duolingo-style English learning web app tailored to **Blue Sky*
 
 Teachers and students can use any internet-connected device with a compatible web browser—including computers, tablets and smartphones. Students simply scan a QR code or open a link to join.
 
-**Current version: Release 98 · 4 December 2026**
+**Current version: Release 99 · 18 December 2026**
 [Open the app](https://aomiyalingo.minamiyakk.chatgpt.site/) · [Changelog](CHANGELOG.md) · [Blue Sky classroom media](docs/content/blue-sky-media.md)
 
-**Source release:** this repository contains Release 98. The hosted website is deployed separately; a GitHub upload does not update the running classroom server.
+**Source release:** this repository contains Release 99. The hosted website is deployed separately; a GitHub upload does not update the running classroom server.
 
 [For teachers and ALTs](#for-teachers) · [For developers and future maintainers](#for-developers)
+
+Nebuta Night brings new artwork to Vocabulary Practice and Word Race. Choose **Use previous setup** to review the last lesson before opening a new room. Choose **Project on screen** to show the join QR code and class progress.
 
 <a id="for-teachers"></a>
 

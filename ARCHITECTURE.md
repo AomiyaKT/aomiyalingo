@@ -717,3 +717,13 @@ type and personal remaining milliseconds; its display interpolates until the nex
 station types and textbook permission after readiness. It preserves the rendered
 content while polling so reading position is stable. Reopening avatar selection clears
 readiness through the existing authorized avatar endpoint.
+
+## Nebuta Night IV / ねぶたの夜
+
+The classroom has two modes, practice and race. The existing teacher login, room creation, QR join and scoring code remain authoritative. The browser saves the last valid lesson after a room opens. Reuse returns to setup for confirmation. Projection temporarily moves public classroom elements into a dialog and restores them on exit.
+
+The build applies the Nebuta palette to the shared UI bundles, then adds the responsive theme and motion styles. The teacher player uses the credited SHW recording and reduces volume during spoken prompts. Student pages keep their learning audio. Start-Nebuta.cmd launches a preview with a separate local database and displays a temporary teacher password.
+
+単語練習と単語レースの2つの授業で、ねぶたの夜の画面を使います。先生は前回の設定を確認してから授業を作成できます。投影画面は Esc キーで閉じます。先生用の祭囃子は英語の音声に合わせて音量が下がります。生徒の端末では祭囃子を再生しません。
+
+ローカルで確認するには Start-Nebuta.cmd を起動し、表示された一時パスワードでログインします。プレビューのデータは本番と別に保存されます。
